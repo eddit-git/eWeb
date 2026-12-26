@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Dark Pages",
+  "version": "1.0.0",
+  "description": "Turns bright websites dark and leaves pictures and videos as they are. Alt+Shift+D switches it for the site you are on.",
+  "author": "eWeb",
+  "icons": { "128": "icon.png" },
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["page.js"], "run_at": "document_start" }]
+}

@@ -1,0 +1,175 @@
+<Window x:Class="eWeb.UI.BrowserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:eWeb.UI.Controls"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding ActiveTab.Title, StringFormat={}{0} - eWeb}" Width="1280" Height="820" MinWidth="520" MinHeight="360"
+        Background="{DynamicResource WindowBrush}" Foreground="{DynamicResource TextBrush}"
+        FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource UiFontSize}" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.TaskbarItemInfo>
+        <shell:TaskbarItemInfo x:Name="TaskbarInfo" ProgressValue="{Binding Downloads.List.Progress}" />
+    </Window.TaskbarItemInfo>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The parts of the toolbar that are more than a button. The layout decides which of them are shown and where. -->
+        <Grid x:Name="ToolbarParts" Visibility="Collapsed">
+            <c:AddressBar x:Name="AddressBar" Tag="address" />
+            <Button x:Name="ReloadButton" Tag="page.reload" Command="{Binding RunCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                        <Setter Property="Content" Value="&#xE72C;" /><Setter Property="CommandParameter" Value="page.reload" />
+                        <Setter Property="ToolTip" Value="Reload (F5)" /><Setter Property="AutomationProperties.Name" Value="Reload" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ActiveTab.IsLoading}" Value="True">
+                                <Setter Property="Content" Value="&#xE711;" /><Setter Property="CommandParameter" Value="page.stop" />
+                                <Setter Property="ToolTip" Value="Stop loading" /><Setter Property="AutomationProperties.Name" Value="Stop loading" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <c:DownloadButton x:Name="DownloadButton" Tag="downloads" />
+            <c:AddonBar x:Name="AddonBar" Tag="addons" />
+            <c:ShieldButton x:Name="ShieldButton" Tag="shield" />
+            <c:YouTubeShieldButton x:Name="YouTubeShieldButton" Tag="youtube" />
+            <Button x:Name="ProfileButton" Tag="profile" Style="{DynamicResource IconButton}" Click="OnProfileClick" ToolTip="{Binding Context.Profile.Name}" AutomationProperties.Name="Profiles">
+                <Grid>
+                    <Ellipse Width="24" Height="24" Fill="{Binding Context.Profile.Color, Mode=OneWay}" />
+                    <TextBlock Text="{Binding Context.Profile.Name, Converter={x:Static c:Initial.Instance}, Mode=OneWay}" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Font12}" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+            <Button x:Name="MenuButton" Tag="menu" Style="{DynamicResource IconButton}" Content="&#xE712;" Click="OnMenuClick" ToolTip="Menu" AutomationProperties.Name="Menu" />
+        </Grid>
+
+        <!-- Title bar -->
+        <Grid x:Name="TitleBar" Height="{DynamicResource TitleBarHeight}">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal">
+                <c:Logo Width="18" Height="18" Margin="15,0,9,0" VerticalAlignment="Center" Fill="{DynamicResource AccentGradientBrush}" />
+                <Border x:Name="WorkspaceHost"><Button x:Name="WorkspaceButton" Style="{DynamicResource IconButton}" Width="Auto" Height="30" Padding="8,0" Margin="0,0,7,0" Click="OnWorkspaceClick" WindowChrome.IsHitTestVisibleInChrome="True"
+                        ToolTip="Workspace" AutomationProperties.Name="{Binding Workspace.Name, StringFormat=Workspace {0}}" Visibility="{Binding IsPrivate, Converter={x:Static c:HideWhen.Instance}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{DynamicResource Icon}" Text="{Binding Workspace.Glyph}" FontSize="{DynamicResource Icon14}" Foreground="{Binding Workspace.Color}" />
+                        <TextBlock x:Name="WorkspaceName" Text="{Binding Workspace.Name}" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Font12}" Margin="8,0,0,0" MaxWidth="110" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button></Border>
+            </StackPanel>
+            <Grid x:Name="TitleHost" Grid.Column="1"><c:TabStrip x:Name="TabStrip" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,2,40,0" /></Grid>
+            <TextBlock x:Name="TitleText" Grid.Column="1" Text="{Binding ActiveTab.Title}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="4,0,40,0" TextTrimming="CharacterEllipsis" Visibility="Collapsed" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button x:Name="LeaveFocusButton" Style="{DynamicResource LinkButton}" Content="Show everything" Margin="0,1,8,0" Command="{Binding RunCommand}" CommandParameter="window.focusMode" WindowChrome.IsHitTestVisibleInChrome="True" Visibility="Collapsed" />
+                <Border CornerRadius="{DynamicResource SmallRadius}" Background="{DynamicResource ElevatedSurfaceBrush}" Padding="9,4" Margin="0,8,8,0" Visibility="{Binding IsPrivate, Converter={StaticResource ShowWhen}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{DynamicResource Icon}" Text="&#xE727;" FontSize="{DynamicResource Icon12}" Foreground="{DynamicResource SecondaryAccentBrush}" />
+                        <TextBlock Text="Private" FontSize="{DynamicResource Font12}" Margin="6,0,0,0" />
+                    </StackPanel>
+                </Border>
+                <Button Style="{DynamicResource WindowButton}" Content="&#xE921;" Click="OnMinimize" ToolTip="Minimize" AutomationProperties.Name="Minimize" />
+                <Button x:Name="MaximizeButton" Style="{DynamicResource WindowButton}" Content="&#xE922;" Click="OnMaximize" ToolTip="Maximize" AutomationProperties.Name="Maximize" />
+                <Button Style="{DynamicResource WindowButton}" Content="&#xE8BB;" Click="OnClose" ToolTip="Close" AutomationProperties.Name="Close">
+                    <Button.Resources><SolidColorBrush x:Key="HoverSurfaceBrush" Color="#C42B1C" /></Button.Resources>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Toolbar. With the tabs elsewhere it moves up into the title bar. -->
+        <Grid x:Name="ToolbarHost" Grid.Row="1" Background="{DynamicResource ToolbarBrush}">
+        <DockPanel x:Name="Toolbar" ContextMenuOpening="OnToolbarMenu" Background="Transparent" />
+        </Grid>
+
+        <!-- Questions and messages from the page or from eWeb -->
+        <Border x:Name="BookmarkHost" Grid.Row="2"><c:BookmarkBar x:Name="BookmarkBar" DataContext="{Binding BookmarkBar}" Visibility="{Binding IsShown, Converter={StaticResource ShowWhen}}" /></Border>
+
+        <StackPanel Grid.Row="3">
+        <c:PromptList ItemsSource="{Binding ActiveTab.Prompts.Items}" />
+        <Border x:Name="NoticeBar" Background="{DynamicResource ElevatedSurfaceBrush}" Padding="16,4,8,4" Visibility="{Binding ActiveTab.Notice, Converter={x:Static c:ShowWhenPresent.Instance}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{DynamicResource SmallIconButton}" Width="28" Height="28" Content="&#xE711;" Click="OnDismissNotice" ToolTip="Dismiss" AutomationProperties.Name="Dismiss" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,8,0" Visibility="{Binding ActiveTab.BlockedPopup, Converter={x:Static c:ShowWhenPresent.Instance}}">
+                    <Button Content="Open it" Click="OnOpenPopup" ToolTip="{Binding ActiveTab.BlockedPopup}" /><Button Content="Always allow on this site" Margin="8,0,0,0" Click="OnAllowPopups" />
+                </StackPanel>
+                <TextBlock Style="{DynamicResource Icon}" Text="&#xE946;" Foreground="{DynamicResource WarningBrush}" />
+                <TextBlock Text="{Binding ActiveTab.Notice}" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+        </StackPanel>
+
+        <!-- Find in page -->
+        <Border x:Name="FindBar" Grid.Row="4" Background="{DynamicResource SecondaryBackgroundBrush}" Padding="12,6" Visibility="{Binding Find.IsOpen, Converter={StaticResource ShowWhen}}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding Find.Status}" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite" />
+                <TextBox x:Name="FindBox" Width="280" Tag="Find in page" Text="{Binding Find.Text, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnFindKeyDown" AutomationProperties.Name="Find in page" />
+                <CheckBox Content="Match case" IsChecked="{Binding Find.MatchCase}" Margin="14,0" VerticalAlignment="Center" />
+                <Button Style="{DynamicResource IconButton}" Content="&#xE70E;" FontSize="{DynamicResource Icon11}" Command="{Binding Find.NextCommand}" ToolTip="Previous (Shift+Enter)" AutomationProperties.Name="Previous match">
+                    <Button.CommandParameter><x:Static Member="c:Boxed.True" /></Button.CommandParameter>
+                </Button>
+                <Button Style="{DynamicResource IconButton}" Content="&#xE70D;" FontSize="{DynamicResource Icon11}" Command="{Binding Find.NextCommand}" ToolTip="Next (Enter)" AutomationProperties.Name="Next match">
+                    <Button.CommandParameter><x:Static Member="c:Boxed.False" /></Button.CommandParameter>
+                </Button>
+                <Button Style="{DynamicResource IconButton}" Content="&#xE711;" FontSize="{DynamicResource Icon11}" Command="{Binding Find.CloseCommand}" ToolTip="Close (Esc)" AutomationProperties.Name="Close find bar" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftTabsColumn" Width="0" /><ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="SideColumn" Width="0" /><ColumnDefinition Width="Auto" />
+            <ColumnDefinition MinWidth="200" />
+            <ColumnDefinition Width="Auto" /><ColumnDefinition x:Name="RightSideColumn" Width="0" />
+            <ColumnDefinition Width="Auto" /><ColumnDefinition x:Name="RightTabsColumn" Width="0" />
+        </Grid.ColumnDefinitions>
+        <Border x:Name="LeftTabs" Background="{DynamicResource TabBrush}" Padding="8,4,4,8" Visibility="Collapsed" />
+        <GridSplitter x:Name="LeftTabsSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Visibility="Collapsed" DragCompleted="OnTabsResized" AutomationProperties.Name="Width of the tabs" />
+        <GridSplitter x:Name="RightTabsSplitter" Grid.Column="7" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" Visibility="Collapsed" DragCompleted="OnTabsResized" AutomationProperties.Name="Width of the tabs" />
+        <Border x:Name="RightTabs" Grid.Column="8" Background="{DynamicResource TabBrush}" Padding="4,4,8,8" Visibility="Collapsed" />
+        <c:SidePanel x:Name="SidePanel" Grid.Column="2" DataContext="{Binding Side}" Visibility="Collapsed" />
+        <GridSplitter x:Name="SideSplitter" Grid.Column="3" DragCompleted="OnSideResized" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Visibility="Collapsed" AutomationProperties.Name="Width of the side panel" />
+        <Grid Grid.Column="4">
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition MinHeight="80" /><RowDefinition Height="Auto" /><RowDefinition x:Name="SnifferRow" Height="0" /></Grid.RowDefinitions>
+            <c:TestBar DataContext="{Binding Tests}" Visibility="{Binding IsOpen, Converter={StaticResource ShowWhen}}" />
+            <c:PageHost x:Name="Pages" Grid.Row="1" />
+            <GridSplitter x:Name="SnifferSplitter" Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="{DynamicResource BorderBrush}" Visibility="Collapsed" AutomationProperties.Name="Height of the sniffer" />
+            <c:SnifferPanel x:Name="SnifferPanel" Grid.Row="3" DataContext="{Binding Sniffer}" Visibility="Collapsed" />
+        </Grid>
+        </Grid>
+
+        <Border x:Name="BottomTabs" Grid.Row="8" Background="{DynamicResource TabBrush}" Padding="12,5" Visibility="Collapsed" />
+
+        <!-- Address of the hovered link. A popup, because the web page covers everything drawn in this window. -->
+        <Popup x:Name="LinkPopup" PlacementTarget="{Binding ElementName=Pages}" Placement="Relative" VerticalOffset="{Binding ActualHeight, ElementName=Pages}" AllowsTransparency="True" IsHitTestVisible="False" Focusable="False">
+            <Border Background="{DynamicResource SecondaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,1,0" CornerRadius="0,6,0,0" Padding="10,4" MaxWidth="640">
+                <TextBlock Text="{Binding ActiveTab.StatusText}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+            </Border>
+        </Popup>
+
+        <Popup x:Name="GestureHint" PlacementTarget="{Binding ElementName=Pages}" Placement="Center" AllowsTransparency="True" IsHitTestVisible="False" Focusable="False">
+            <Border Style="{DynamicResource FloatingPanel}" Padding="24,14">
+                <StackPanel>
+                    <TextBlock x:Name="GestureArrows" FontSize="{DynamicResource Font36}" HorizontalAlignment="Center" Foreground="{DynamicResource HighlightBrush}" />
+                    <TextBlock x:Name="GestureName" FontSize="{DynamicResource Font14}" HorizontalAlignment="Center" Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+            </Border>
+        </Popup>
+        <c:CommandPalette x:Name="PalettePopup" />
+        <c:FillPopup x:Name="FillPopup" DataContext="{Binding Fill}" Target="{Binding ElementName=Pages}" />
+
+        <StackPanel x:Name="InfoBars" Grid.Row="9">
+            <c:DeveloperBar x:Name="DeveloperBar" Visibility="{Binding ShowDeveloperBar, Converter={StaticResource ShowWhen}}" />
+            <Border x:Name="StatusBar" Background="{DynamicResource SecondaryBackgroundBrush}" Padding="14,4" Visibility="{Binding ShowStatusBar, Converter={StaticResource ShowWhen}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ActiveTab.Zoom, StringFormat={}Zoom {0:P0}}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" />
+                    <TextBlock Text="{Binding EngineDescription}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</Window>

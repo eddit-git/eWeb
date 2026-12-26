@@ -1,0 +1,112 @@
+<UserControl x:Class="eWeb.UI.Pages.PerformancePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/eWeb.UI;component/Pages/SettingRow.xaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel x:Name="Root">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SecondaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="36,10" Visibility="{Binding NeedsRestart, Converter={StaticResource ShowWhen}}">
+            <DockPanel MaxWidth="900">
+                <Button DockPanel.Dock="Right" Style="{DynamicResource AccentButton}" Content="Restart eWeb" Command="{Binding RestartCommand}" />
+                <TextBlock Text="Some changes take effect after a restart. Your tabs come back." VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" />
+            </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="900" Margin="36,28,36,40">
+                <DockPanel Margin="0,0,0,14">
+                    <ComboBox DockPanel.Dock="Right" Width="150" VerticalAlignment="Center" ItemsSource="{Binding Ranges}" DisplayMemberPath="Label" SelectedItem="{Binding Range}" AutomationProperties.Name="Time shown in the charts" />
+                    <StackPanel>
+                        <TextBlock Style="{DynamicResource PageTitle}" Text="Performance" />
+                        <TextBlock Style="{DynamicResource Caption}" Text="{Binding Summary}" />
+                    </StackPanel>
+                </DockPanel>
+                <UniformGrid Rows="1" Margin="-4,0">
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Caption}" Text="Processor" />
+                            <TextBlock Text="{Binding Processor}" FontSize="{DynamicResource Font22}" FontWeight="SemiBold" Margin="0,2" />
+                            <TextBlock Style="{DynamicResource Caption}" Text="{Binding ProcessorNote}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ProcessorNote}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Caption}" Text="Memory" />
+                            <TextBlock Text="{Binding Memory}" FontSize="{DynamicResource Font22}" FontWeight="SemiBold" Margin="0,2" />
+                            <TextBlock Style="{DynamicResource Caption}" Text="{Binding MemoryNote}" TextTrimming="CharacterEllipsis" ToolTip="{Binding MemoryNote}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Caption}" Text="Graphics card" />
+                            <TextBlock Text="{Binding Graphics}" FontSize="{DynamicResource Font22}" FontWeight="SemiBold" Margin="0,2" />
+                            <TextBlock Style="{DynamicResource Caption}" Text="eWeb alone" TextTrimming="CharacterEllipsis" ToolTip="eWeb alone" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{DynamicResource Caption}" Text="Receiving" />
+                            <TextBlock Text="{Binding Network}" FontSize="{DynamicResource Font22}" FontWeight="SemiBold" Margin="0,2" />
+                            <TextBlock Style="{DynamicResource Caption}" Text="{Binding NetworkNote}" TextTrimming="CharacterEllipsis" ToolTip="{Binding NetworkNote}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <UniformGrid Rows="1" Margin="-4,0">
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="Processor, all cores together" Margin="0,0,0,8" />
+                            <c:HistoryChart Height="130" Points="{Binding ProcessorPoints}" Range="{Binding Range.Time}" Unit="%" SmallestTop="10" Stroke="{DynamicResource AccentBrush}" Grid="{DynamicResource BorderBrush}" Ink="{DynamicResource SecondaryTextBrush}" Surface="{DynamicResource SurfaceBrush}" AutomationProperties.Name="Processor, all cores together" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{DynamicResource Card}" Margin="4" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="Memory" Margin="0,0,0,8" />
+                            <c:HistoryChart Height="130" Points="{Binding MemoryPoints}" Range="{Binding Range.Time}" Unit="MB" SmallestTop="500" Stroke="{DynamicResource AccentBrush}" Grid="{DynamicResource BorderBrush}" Ink="{DynamicResource SecondaryTextBrush}" Surface="{DynamicResource SurfaceBrush}" AutomationProperties.Name="Memory" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <DockPanel Margin="0,10,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,10">
+                        <CheckBox Content="Busiest first" IsChecked="{Binding SortsByProcessor}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                        <Button Content="All tabs" Command="{Binding OpenTabsCommand}" />
+                        <Button Content="Unload background tabs" Margin="8,0,0,0" Command="{Binding UnloadAllCommand}" />
+                    </StackPanel>
+                    <TextBlock Style="{DynamicResource SectionTitle}" Text="Processes" />
+                </DockPanel>
+                <Border Style="{DynamicResource Card}" Padding="6">
+                    <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE711;" ToolTip="End process" IsEnabled="{Binding CanEnd}" Command="{Binding DataContext.EndCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat=End the process of {0}}" />
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE7E8;" ToolTip="Unload its hidden tabs from memory" IsEnabled="{Binding CanUnload}" Command="{Binding DataContext.UnloadCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat=Unload {0}}" />
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE708;" ToolTip="Put its hidden tabs to sleep" IsEnabled="{Binding CanSleep}" Command="{Binding DataContext.SleepCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat=Put {0} to sleep}" />
+                                    <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.ShowCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" ToolTip="Memory that no other process shares" Width="76" TextAlignment="Right" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Graphics}" ToolTip="Graphics card" Width="56" TextAlignment="Right" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Processor}" ToolTip="Processor, all cores together" Width="62" TextAlignment="Right" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource AccentBrush}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource Font12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </c:ItemList>
+                </Border>
+                <TextBlock Style="{DynamicResource Caption}" Margin="2,8,0,0" Text="Columns: processor, graphics card, memory. Windows measures them for each process. Pages of the same site can share one, so the share of a single tab is not known." />
+
+                <TextBlock Style="{DynamicResource SectionTitle}" Text="Settings" />
+                <c:ItemList ItemsSource="{Binding Items}" ItemTemplate="{StaticResource SettingRow}" Focusable="False" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

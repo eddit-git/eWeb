@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Floating Video",
+  "version": "1.0.0",
+  "description": "Alt+P puts the video of a page into a small window that stays on top while you do something else. Alt+P again brings it back.",
+  "author": "eWeb",
+  "icons": { "128": "icon.png" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["page.js"], "run_at": "document_start", "all_frames": true }]
+}

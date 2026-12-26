@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\eWeb.Core\eWeb.Core.csproj" />
+    <ProjectReference Include="..\eWeb.Security\eWeb.Security.csproj" />
+  </ItemGroup>
+</Project>

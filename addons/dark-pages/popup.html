@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Dark Pages</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+  <h1>Dark Pages</h1>
+  <p>Press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>D</kbd> on a page to switch that site.</p>
+  <label>Darken bright sites <input type="checkbox" id="enabled"></label>
+  <label>Strength <input type="range" id="strength" min="80" max="100"></label>
+  <div id="sites" hidden><strong>Sites with their own choice</strong><ul id="list"></ul></div>
+  <script src="popup.js"></script>
+</body>
+</html>

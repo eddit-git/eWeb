@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Video Speed",
+  "version": "1.0.0",
+  "description": "Plays any video or audio faster or slower. Alt+. speeds up, Alt+, slows down and Alt+0 returns to normal.",
+  "author": "eWeb",
+  "icons": { "128": "icon.png" },
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["page.js"], "run_at": "document_start", "all_frames": true }]
+}

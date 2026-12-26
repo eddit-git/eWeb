@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\eWeb.Core\eWeb.Core.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Updater\eWeb.Updater.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Security\eWeb.Security.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Chromium\eWeb.Chromium.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Diagnostics\eWeb.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Extensions\eWeb.Extensions.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Network\eWeb.Network.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Storage\eWeb.Storage.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.UI\eWeb.UI.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Privacy\eWeb.Privacy.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Profiles\eWeb.Profiles.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Vault\eWeb.Vault.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Backup\eWeb.Backup.csproj" />
+  </ItemGroup>
+</Project>

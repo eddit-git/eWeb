@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:p="clr-namespace:eWeb.UI.Pages">
+    <DataTemplate DataType="{x:Type p:NewTabViewModel}"><p:NewTabPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:SettingsViewModel}"><p:SettingsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:PrivacyViewModel}"><p:PrivacyPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ShieldViewModel}"><p:ShieldPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:VaultViewModel}"><p:VaultPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:SiteDataViewModel}"><p:SiteDataPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:PermissionsViewModel}"><p:PermissionsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:AddonsViewModel}"><p:AddonsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:HistoryViewModel}"><p:HistoryPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:BookmarksViewModel}"><p:BookmarksPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:DownloadsViewModel}"><p:DownloadsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ReadingListViewModel}"><p:ReadingListPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ReaderViewModel}"><p:ReaderPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ClearDataViewModel}"><p:ClearDataPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:TabsViewModel}"><p:TabsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:WorkspacesViewModel}"><p:WorkspacesPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ThemesViewModel}"><p:ThemesPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:LooksViewModel}"><p:LooksPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ShortcutsViewModel}"><p:ShortcutsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:LayoutViewModel}"><p:LayoutPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:PerformanceViewModel}"><p:PerformancePage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:SourceViewModel}"><p:SourcePage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:BackupViewModel}"><p:BackupPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ImportViewModel}"><p:ImportPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:ExperimentsViewModel}"><p:ExperimentsPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:NetworkViewModel}"><p:NetworkPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:AboutViewModel}"><p:AboutPage /></DataTemplate>
+    <DataTemplate DataType="{x:Type p:UnknownPageViewModel}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Style="{DynamicResource PageTitle}" Text="There is no such page" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Text}" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,10" HorizontalAlignment="Center" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

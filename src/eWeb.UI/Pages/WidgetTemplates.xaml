@@ -1,0 +1,229 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:eWeb.UI.Controls"
+                    x:Class="eWeb.UI.Pages.WidgetTemplates">
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/eWeb.UI;component/Pages/DownloadTemplates.xaml" /></ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="Logo">
+        <Viewbox MaxHeight="64" Loaded="OnLogoLoaded">
+            <StackPanel Orientation="Horizontal">
+                <c:Logo Width="46" Height="46" Fill="{DynamicResource AccentGradientBrush}" />
+                <TextBlock Style="{DynamicResource PageTitle}" FontSize="{DynamicResource Font42}" Text="eWeb" Margin="16,0,0,4" VerticalAlignment="Center" />
+            </StackPanel>
+        </Viewbox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Greeting">
+        <TextBlock Text="{Binding Text}" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource Font15}" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Clock">
+        <Viewbox StretchDirection="DownOnly">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource Font42}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding Text}" MaxWidth="300" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" HorizontalAlignment="Center" />
+            </StackPanel>
+        </Viewbox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Search">
+        <TextBox Text="{Binding Page.Query, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding Page.SearchHint}" MinHeight="48" FontSize="{DynamicResource Font15}" VerticalAlignment="Center" AutomationProperties.Name="Search or enter an address">
+            <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding Page.SearchCommand}" /></TextBox.InputBindings>
+        </TextBox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Frequent">
+        <Grid>
+            <TextBlock Style="{DynamicResource Caption}" Text="{Binding Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <c:ItemList ItemsSource="{Binding Items}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{DynamicResource RowButton}" Width="136" Margin="3" Padding="8,10" Command="{Binding DataContext.OpenSiteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                                <StackPanel>
+                                    <Border Width="44" Height="44" CornerRadius="{DynamicResource LargeRadius}" Background="{DynamicResource ElevatedSurfaceBrush}">
+                                        <Grid>
+                                            <Image Source="{Binding Picture}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" />
+                                            <TextBlock Text="{Binding Initial}" FontSize="{DynamicResource Font18}" FontWeight="SemiBold" Foreground="{DynamicResource HighlightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Picture, Converter={x:Static c:HideWhenPresent.Instance}}" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock Text="{Binding Host}" FontSize="{DynamicResource Font12}" Margin="0,7,0,0" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+            </ScrollViewer>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SpeedDial">
+        <DockPanel Background="Transparent" AllowDrop="True" DragOver="OnDialDragOver" Drop="OnDialDrop">
+            <DockPanel DockPanel.Dock="Top" Margin="4,0,0,4">
+                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE710;" Command="{Binding AddTileCommand}" ToolTip="Add a website" AutomationProperties.Name="Add a website" />
+                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE8F4;" Command="{Binding AddFolderCommand}" ToolTip="New folder" AutomationProperties.Name="New folder" Visibility="{Binding IsInFolder, Converter={x:Static c:HideWhen.Instance}}" />
+                <Button DockPanel.Dock="Left" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE72B;" Command="{Binding LeaveFolderCommand}" ToolTip="Back to all websites" AutomationProperties.Name="Back to all websites" Visibility="{Binding IsInFolder, Converter={StaticResource ShowWhen}}" />
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+            <Grid>
+                <TextBlock Style="{DynamicResource Caption}" Text="{Binding Text}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <c:ItemList ItemsSource="{Binding Items}" Focusable="False">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button x:Name="Tile" Style="{DynamicResource RowButton}" Width="112" Margin="3" Padding="8,10" AllowDrop="True" Command="{Binding DataContext.OpenTileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" ToolTip="{Binding Tile.Address}" AutomationProperties.Name="{Binding Title}"
+                                        ContextMenuOpening="OnTileMenu" PreviewMouseLeftButtonDown="OnTileDown" PreviewMouseMove="OnTileMove" PreviewKeyDown="OnTileKey" DragOver="OnTileDragOver" DragLeave="OnTileDragLeave" Drop="OnTileDrop">
+                                    <StackPanel>
+                                        <Border Width="44" Height="44" CornerRadius="{DynamicResource LargeRadius}" Background="{DynamicResource ElevatedSurfaceBrush}">
+                                            <Grid>
+                                                <Image Source="{Binding Picture}" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                <TextBlock x:Name="Letter" Text="{Binding Initial}" FontSize="{DynamicResource Font18}" FontWeight="SemiBold" Foreground="{DynamicResource HighlightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Picture, Converter={x:Static c:HideWhenPresent.Instance}}" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Font12}" Margin="0,7,0,0" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <DataTemplate.Triggers><DataTrigger Binding="{Binding IsFolder}" Value="True"><Setter TargetName="Letter" Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" /><Setter TargetName="Letter" Property="FontWeight" Value="Normal" /></DataTrigger></DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </c:ItemList>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="RecentlyClosed">
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Name}" FontWeight="SemiBold" Margin="4,0,0,6" />
+            <Grid>
+                <TextBlock Style="{DynamicResource Caption}" Text="{Binding Text}" Margin="4,0" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <c:ItemList ItemsSource="{Binding Items}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.ReopenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Tab.Title}">
+                                    <TextBlock Text="{Binding Tab.Title}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </c:ItemList>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Downloads">
+        <DockPanel>
+            <Button DockPanel.Dock="Top" Style="{DynamicResource RowButton}" Command="{Binding OpenPageCommand}" CommandParameter="downloads"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" /></Button>
+            <Grid>
+                <TextBlock Style="{DynamicResource Caption}" Text="{Binding Text}" Margin="10,4" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><c:ItemList ItemsSource="{Binding Downloads.Rows}" ItemTemplate="{StaticResource CompactDownload}" Focusable="False" /></ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Shield">
+        <Button Style="{DynamicResource RowButton}" Command="{Binding OpenPageCommand}" CommandParameter="privacy" VerticalAlignment="Stretch" AutomationProperties.Name="Open the privacy dashboard">
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{DynamicResource Icon}" Text="&#xEA18;" FontSize="{DynamicResource Icon20}" Foreground="{DynamicResource HighlightBrush}" VerticalAlignment="Center" /><TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource Font24}" FontWeight="SemiBold" Margin="10,0,0,0" /></StackPanel>
+                <TextBlock Text="{Binding Text}" Foreground="{DynamicResource SecondaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{DynamicResource Caption}" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip="{Binding Detail}" />
+            </StackPanel>
+        </Button>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Workspaces">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <c:ItemList ItemsSource="{Binding Items}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.OpenWorkspaceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Workspace.Name}">
+                            <DockPanel>
+                                <TextBlock Style="{DynamicResource Icon}" Text="{Binding Workspace.Glyph}" Foreground="{Binding Workspace.Color}" VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Tabs}" Foreground="{DynamicResource MutedTextBrush}" Visibility="{Binding Tabs, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+                                <TextBlock x:Name="Label" Text="{Binding Workspace.Name}" Margin="11,0" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Button>
+                        <DataTemplate.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter TargetName="Label" Property="FontWeight" Value="SemiBold" /></DataTrigger></DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </c:ItemList>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Notes"><c:NotePad DataContext="{Binding Notes}" /></DataTemplate>
+
+    <DataTemplate x:Key="Calendar">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Left" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE76B;" Command="{Binding ChangeMonthCommand}" CommandParameter="-1" ToolTip="Previous month" AutomationProperties.Name="Previous month" />
+                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE76C;" Command="{Binding ChangeMonthCommand}" CommandParameter="1" ToolTip="Next month" AutomationProperties.Name="Next month" />
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DockPanel>
+            <c:ItemList DockPanel.Dock="Top" ItemsSource="{Binding WeekDays}" Focusable="False" Margin="0,6,0,2">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" /></DataTemplate></ItemsControl.ItemTemplate>
+            </c:ItemList>
+            <c:ItemList ItemsSource="{Binding Items}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" Rows="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="Day" CornerRadius="{DynamicResource SmallRadius}" Margin="1"><TextBlock x:Name="Number" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsOtherMonth}" Value="True"><Setter TargetName="Number" Property="Foreground" Value="{DynamicResource MutedTextBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding IsToday}" Value="True"><Setter TargetName="Day" Property="Background" Value="{DynamicResource AccentGradientBrush}" /><Setter TargetName="Number" Property="Foreground" Value="{DynamicResource OnAccentBrush}" /><Setter TargetName="Number" Property="FontWeight" Value="SemiBold" /></DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </c:ItemList>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="Weather">
+        <DockPanel>
+            <Button DockPanel.Dock="Bottom" Style="{DynamicResource LinkButton}" FontSize="{DynamicResource Font12}" Content="Weather data by Open-Meteo.com" HorizontalAlignment="Right" Command="{Binding OpenWeatherSourceCommand}" />
+            <StackPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Title}" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource Font28}" FontWeight="SemiBold" Margin="0,0,10,0" Visibility="{Binding Title, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+                    <TextBlock Text="{Binding Text}" MaxWidth="230" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Style="{DynamicResource Caption}" Text="{Binding Detail}" Visibility="{Binding Detail, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+                <c:ItemList ItemsSource="{Binding Items}" Focusable="False" Margin="0,6,0,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate><StackPanel ToolTip="{Binding Text}"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource Font12}" /><TextBlock Text="{Binding Range}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" /></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+                </c:ItemList>
+            </StackPanel>
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="System">
+        <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding Text}" />
+            <ProgressBar Maximum="1" Value="{Binding First, Mode=OneWay}" Height="5" Margin="0,5,0,9" AutomationProperties.Name="Use of the processor" />
+            <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+            <ProgressBar Maximum="1" Value="{Binding Second, Mode=OneWay}" Height="5" Margin="0,5,0,0" AutomationProperties.Name="Use of the memory" />
+        </StackPanel>
+    </DataTemplate>
+
+    <Style x:Key="WidgetContent" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Logo"><Setter Property="ContentTemplate" Value="{StaticResource Logo}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Greeting"><Setter Property="ContentTemplate" Value="{StaticResource Greeting}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Clock"><Setter Property="ContentTemplate" Value="{StaticResource Clock}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Search"><Setter Property="ContentTemplate" Value="{StaticResource Search}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Frequent"><Setter Property="ContentTemplate" Value="{StaticResource Frequent}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="SpeedDial"><Setter Property="ContentTemplate" Value="{StaticResource SpeedDial}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="RecentlyClosed"><Setter Property="ContentTemplate" Value="{StaticResource RecentlyClosed}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Downloads"><Setter Property="ContentTemplate" Value="{StaticResource Downloads}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Shield"><Setter Property="ContentTemplate" Value="{StaticResource Shield}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Workspaces"><Setter Property="ContentTemplate" Value="{StaticResource Workspaces}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Notes"><Setter Property="ContentTemplate" Value="{StaticResource Notes}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Calendar"><Setter Property="ContentTemplate" Value="{StaticResource Calendar}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="Weather"><Setter Property="ContentTemplate" Value="{StaticResource Weather}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Widget.Kind}" Value="System"><Setter Property="ContentTemplate" Value="{StaticResource System}" /></DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

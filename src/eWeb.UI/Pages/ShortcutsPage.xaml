@@ -1,0 +1,74 @@
+<UserControl x:Class="eWeb.UI.Pages.ShortcutsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/eWeb.UI;component/Pages/SettingRow.xaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Root" MaxWidth="860" Margin="36,28,36,40">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Reset all" VerticalAlignment="Center" IsEnabled="{Binding HasChanges}" Command="{Binding ResetAllCommand}" />
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource PageTitle}" Text="Keyboard and mouse" />
+                    <TextBlock Style="{DynamicResource Caption}" Text="Give every command the keys and gestures you like. They apply to this profile." />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Style="{DynamicResource SectionTitle}" Text="Mouse" />
+            <c:ItemList ItemsSource="{Binding Mouse}" ItemTemplate="{StaticResource SettingRow}" Focusable="False" />
+            <ToggleButton x:Name="Details" Style="{DynamicResource DisclosureButton}" Content="Commands of mouse gestures" HorizontalAlignment="Left" Margin="0,8,0,0" />
+            <Border Visibility="{Binding IsChecked, ElementName=Details, Converter={StaticResource ShowWhen}}">
+                <c:ItemList ItemsSource="{Binding Gestures}" Focusable="False" Margin="0,8,0,0">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,4,16,4">
+                                <TextBlock Text="{Binding Arrows}" Width="64" FontSize="{DynamicResource Font20}" VerticalAlignment="Center" Foreground="{DynamicResource HighlightBrush}" />
+                                <ComboBox ItemsSource="{Binding Commands}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding CommandId}" AutomationProperties.Name="{Binding Arrows, StringFormat=Command for {0}}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+            </Border>
+
+            <TextBlock Style="{DynamicResource SectionTitle}" Text="Keyboard" />
+            <TextBox Tag="Search commands or keys, such as Ctrl+T" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=150}" AutomationProperties.Name="Search commands or keys" />
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Margin="4,8,0,0" Visibility="{Binding Error, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+            <Border Style="{DynamicResource Card}" Padding="8,6" Margin="0,12,0,0">
+                <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="10,5" MinHeight="32">
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE7A7;" ToolTip="Back to the original keys" Command="{Binding DataContext.ResetCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Command.Title, StringFormat=Reset keys of {0}}" IsEnabled="{Binding IsChanged}" />
+                                <Button x:Name="Add" DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE710;" ToolTip="Add a key combination" Command="{Binding DataContext.ListenCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Command.Title, StringFormat=Add keys for {0}}" LostKeyboardFocus="OnLeave" />
+                                <TextBlock x:Name="Prompt" DockPanel.Dock="Right" Text="Press the keys, or Esc" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource HighlightBrush}" Visibility="Collapsed" />
+                                <c:ItemList DockPanel.Dock="Right" ItemsSource="{Binding Keys}" Focusable="False" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource ElevatedSurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource SmallRadius}" Padding="8,2,2,2" Margin="0,0,6,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Text}" FontSize="{DynamicResource Font12}" VerticalAlignment="Center" />
+                                                    <Button Style="{DynamicResource IconButton}" Width="20" Height="20" FontSize="{DynamicResource Icon8}" Margin="4,0,0,0" Content="&#xE711;" ToolTip="Remove" Command="{Binding DataContext.RemoveCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Text, StringFormat=Remove {0}}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </c:ItemList>
+                                <TextBlock Style="{DynamicResource Icon}" Text="{Binding Command.Glyph}" Width="30" FontSize="{DynamicResource Icon14}" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                <TextBlock Text="{Binding Command.Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsListening}" Value="True"><Setter TargetName="Prompt" Property="Visibility" Value="Visible" /></DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

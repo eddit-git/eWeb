@@ -1,0 +1,45 @@
+<UserControl x:Class="eWeb.UI.Controls.ShieldButton"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Focusable="False">
+    <Grid>
+        <Button x:Name="Opener" Style="{DynamicResource IconButton}" Click="OnOpen" ToolTip="eWeb Shield" AutomationProperties.Name="eWeb Shield">
+            <Grid>
+                <TextBlock Style="{DynamicResource Icon}" Text="&#xEA18;" FontSize="{DynamicResource Icon16}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                <Border x:Name="Badge" Background="{DynamicResource AccentBrush}" CornerRadius="7" MinWidth="14" Height="14" Padding="4,0" Margin="0,-5,-4,0" VerticalAlignment="Top" HorizontalAlignment="Right">
+                    <TextBlock x:Name="Count" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Font10}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </Grid>
+        </Button>
+        <Popup x:Name="Menu" PlacementTarget="{Binding ElementName=Opener}" Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+            <Border x:Name="Panel" Style="{StaticResource FloatingPanel}" Padding="18" Width="372" KeyDown="OnPanelKeyDown" DataContext="{Binding Shield}">
+                <StackPanel TextElement.Foreground="{DynamicResource TextBrush}">
+                    <TextBlock Text="{Binding Site}" FontSize="{DynamicResource Font15}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" Text="{Binding Summary}" />
+                    <StackPanel Visibility="{Binding IsWebPage, Converter={StaticResource ShowWhen}}">
+                        <TextBlock Text="Protection on this site" Margin="0,14,0,6" />
+                        <ComboBox ItemsSource="{Binding Levels}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Level}" AutomationProperties.Name="Protection on this site" />
+                        <CheckBox Margin="0,12,0,0" Content="Let this site open new tabs by itself" IsChecked="{Binding AllowsPopups}" />
+                        <ScrollViewer MaxHeight="220" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <c:ItemList ItemsSource="{Binding Hosts}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3,8,3">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" MinWidth="28" TextAlignment="Right" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Category}" Margin="10,0" Foreground="{DynamicResource MutedTextBrush}" />
+                                            <TextBlock Text="{Binding Host}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Host}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </c:ItemList>
+                        </ScrollViewer>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Content="Dashboard" Command="{Binding OpenDashboardCommand}" Click="OnLeave" /><Button Content="Filters and sites" Margin="8,0,0,0" Command="{Binding OpenShieldCommand}" Click="OnLeave" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

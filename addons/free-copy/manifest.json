@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Free Copy",
+  "version": "1.0.0",
+  "description": "Lets you select, copy and right-click on sites that try to prevent it. Alt+Shift+C switches it on for the site you are on.",
+  "author": "eWeb",
+  "icons": { "128": "icon.png" },
+  "permissions": ["storage"],
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["page.js"], "run_at": "document_start" }]
+}

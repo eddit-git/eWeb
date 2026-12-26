@@ -1,0 +1,160 @@
+<UserControl x:Class="eWeb.UI.Controls.TabStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             xmlns:shell="clr-namespace:eWeb.UI.Shell"
+             x:Name="Root" AutomationProperties.Name="Tabs">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type shell:TabGroupViewModel}">
+            <Border x:Name="Chip" CornerRadius="{DynamicResource SmallRadius}" Background="{Binding Color}" Padding="9,0" Margin="0,5" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{Binding Description}">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{DynamicResource BackgroundBrush}" Margin="1,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="{DynamicResource Font12}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource BackgroundBrush}" MaxWidth="110" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="Count" Text="{Binding Count}" FontSize="{DynamicResource Font11}" Margin="7,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource BackgroundBrush}" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Name}" Value=""><Setter TargetName="Dot" Property="Visibility" Value="Visible" /><Setter TargetName="Name" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsCollapsed}" Value="True"><Setter TargetName="Count" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding Orientation, ElementName=Root}" Value="Vertical"><Setter TargetName="Chip" Property="Margin" Value="0,2" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsNarrow, ElementName=Root}" Value="True"><Setter TargetName="Chip" Property="Padding" Value="5,0" /></DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type shell:TabViewModel}">
+            <Border x:Name="Surface" CornerRadius="{DynamicResource MediumRadius}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                <Grid>
+                    <Border x:Name="Hover" Background="{DynamicResource ElevatedSurfaceBrush}" CornerRadius="{DynamicResource MediumRadius}" Opacity="0" />
+                    <Border x:Name="GroupLine" Height="2" CornerRadius="1" Margin="9,0" VerticalAlignment="Bottom" Background="{Binding Group.Color}" Visibility="Collapsed" />
+                    <Border x:Name="SplitLine" Height="2" CornerRadius="1" Margin="9,0" VerticalAlignment="Top" Background="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                    <DockPanel x:Name="Layout" Margin="11,0,5,0" LastChildFill="True">
+                        <Button x:Name="Fold" DockPanel.Dock="Left" Style="{DynamicResource SmallIconButton}" Width="18" Height="22" Margin="-7,0,2,0" FontSize="{DynamicResource Icon9}" Content="&#xE70D;" Click="OnFoldClick" Focusable="False" Visibility="Collapsed" ToolTip="Show or hide the tabs below" AutomationProperties.Name="Show or hide the tabs below" />
+                        <Grid Width="16" Height="16" DockPanel.Dock="Left" VerticalAlignment="Center">
+                            <TextBlock x:Name="Glyph" Style="{DynamicResource Icon}" Text="{Binding Glyph}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="{DynamicResource Icon13}" />
+                            <Image x:Name="Favicon" Source="{Binding Favicon}" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <c:Spinner x:Name="Loading" Stroke="{DynamicResource HighlightBrush}" Visibility="Collapsed" />
+                        </Grid>
+                        <Button x:Name="Close" DockPanel.Dock="Right" Style="{DynamicResource SmallIconButton}" Content="&#xE711;" Click="OnCloseClick"
+                                Focusable="False" AutomationProperties.Name="Close tab" />
+                        <Button x:Name="Sound" DockPanel.Dock="Right" Style="{DynamicResource SmallIconButton}" FontSize="{DynamicResource Icon11}" Content="&#xE767;" Click="OnSoundClick"
+                                Focusable="False" Visibility="Collapsed" ToolTip="Mute this tab" AutomationProperties.Name="Mute or unmute tab" />
+                        <Border x:Name="Stack" DockPanel.Dock="Right" CornerRadius="7" MinWidth="18" Height="16" Padding="5,0" Background="{Binding Group.Color}" Cursor="Hand" MouseLeftButtonDown="OnStackDown" Visibility="Collapsed" ToolTip="Show the tabs of this stack">
+                            <TextBlock Text="{Binding StackCount}" FontSize="{DynamicResource Font11}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource BackgroundBrush}" />
+                        </Border>
+                        <TextBlock x:Name="Capture" DockPanel.Dock="Right" Style="{DynamicResource Icon}" Text="&#xE722;" FontSize="{DynamicResource Icon12}" Margin="2,0" Foreground="{DynamicResource ErrorBrush}" Visibility="Collapsed" ToolTip="Using your camera" />
+                        <TextBlock x:Name="Title" Text="{Binding Title}" Margin="9,0,4,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                    </DockPanel>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Favicon}" Value="{x:Null}"><Setter TargetName="Favicon" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                <DataTrigger Binding="{Binding Content}" Value="Unloaded">
+                    <Setter TargetName="Layout" Property="Opacity" Value="0.6" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsAsleep}" Value="True"><Setter TargetName="Layout" Property="Opacity" Value="0.75" /></DataTrigger>
+                <DataTrigger Binding="{Binding Group, Converter={x:Static c:IsNotNull.Instance}}" Value="True"><Setter TargetName="GroupLine" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsInSplit}" Value="True"><Setter TargetName="SplitLine" Property="Visibility" Value="Visible" /><Setter TargetName="SplitLine" Property="Opacity" Value="0.35" /></DataTrigger>
+                <DataTrigger Binding="{Binding Capturing}" Value="Camera"><Setter TargetName="Capture" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding Capturing}" Value="Microphone">
+                    <Setter TargetName="Capture" Property="Visibility" Value="Visible" /><Setter TargetName="Capture" Property="Text" Value="&#xE720;" /><Setter TargetName="Capture" Property="ToolTip" Value="Using your microphone" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Capturing}" Value="Camera, Microphone">
+                    <Setter TargetName="Capture" Property="Visibility" Value="Visible" /><Setter TargetName="Capture" Property="ToolTip" Value="Using your camera and microphone" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasChildren}" Value="True"><Setter TargetName="Fold" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsFolded}" Value="True"><Setter TargetName="Fold" Property="Content" Value="&#xE76C;" /></DataTrigger>
+                <DataTrigger Binding="{Binding Content}" Value="Problem">
+                    <Setter TargetName="Glyph" Property="Text" Value="&#xE783;" />
+                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Favicon, Converter={x:Static c:IsNotNull.Instance}}" Value="True" />
+                        <Condition Binding="{Binding IsLoading}" Value="False" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding IsAudible}" Value="True"><Setter TargetName="Sound" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter TargetName="Sound" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Sound" Property="Content" Value="&#xE74F;" />
+                    <Setter TargetName="Sound" Property="ToolTip" Value="Unmute this tab" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                    <Setter TargetName="Loading" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Favicon" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="1" /></Trigger>
+                <DataTrigger Binding="{Binding IsShown}" Value="True"><Setter TargetName="Hover" Property="Opacity" Value="0.55" /><Setter TargetName="SplitLine" Property="Opacity" Value="1" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ActiveTabBrush}" />
+                    <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                    <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource ActiveTabTextBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StackCount, Converter={x:Static c:IsPositive.Instance}}" Value="True"><Setter TargetName="Stack" Property="Visibility" Value="Visible" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+                <DataTrigger Binding="{Binding IsNarrow, ElementName=Root}" Value="True">
+                    <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Close" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Sound" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Capture" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Fold" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsPinned}" Value="True" />
+                        <Condition Binding="{Binding Orientation, ElementName=Root}" Value="Horizontal" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="Title" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Close" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Sound" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="Layout" Property="Margin" Value="12,0" />
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <Style x:Key="TabStyle" TargetType="c:StripItem">
+            <Setter Property="c:TabStripPanel.IsPinned" Value="{Binding IsPinned}" />
+            <Setter Property="c:TabStripPanel.IsActive" Value="{Binding IsActive}" />
+            <Setter Property="c:TabStripPanel.Depth" Value="{Binding Depth}" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnTabMouseDown" />
+            <EventSetter Event="MouseUp" Handler="OnTabMouseUp" />
+            <EventSetter Event="ContextMenuOpening" Handler="OnTabMenu" />
+            <EventSetter Event="KeyDown" Handler="OnTabKeyDown" />
+            <EventSetter Event="Loaded" Handler="OnTabLoaded" />
+            <EventSetter Event="MouseEnter" Handler="OnTabEnter" />
+            <EventSetter Event="MouseLeave" Handler="OnTabLeave" />
+        </Style>
+        <Style x:Key="GroupStyle" TargetType="c:StripItem">
+            <Setter Property="c:TabStripPanel.IsHeader" Value="True" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource FocusRing}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Description}" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnTabMouseDown" />
+            <EventSetter Event="ContextMenuOpening" Handler="OnTabMenu" />
+            <EventSetter Event="KeyDown" Handler="OnTabKeyDown" />
+            <EventSetter Event="Loaded" Handler="OnTabLoaded" />
+        </Style>
+    </UserControl.Resources>
+
+    <c:LeadingPanel Orientation="{Binding Orientation, ElementName=Root}">
+        <c:StripItems x:Name="Items" ItemsSource="{Binding Strip}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <c:TabStripPanel Orientation="{Binding Orientation, ElementName=Root}" TabHeight="{DynamicResource TabHeight}" Loaded="OnPanelLoaded" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemContainerStyleSelector>
+                <c:StripStyleSelector Tab="{StaticResource TabStyle}" Group="{StaticResource GroupStyle}" />
+            </ItemsControl.ItemContainerStyleSelector>
+        </c:StripItems>
+        <Button Style="{DynamicResource IconButton}" Margin="4,0" Content="&#xE710;" FontSize="{DynamicResource Icon12}" ToolTip="New tab" AutomationProperties.Name="New tab"
+                Command="{Binding RunCommand}" CommandParameter="tab.new" WindowChrome.IsHitTestVisibleInChrome="True" />
+    </c:LeadingPanel>
+</UserControl>

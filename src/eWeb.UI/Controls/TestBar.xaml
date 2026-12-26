@@ -1,0 +1,39 @@
+<UserControl x:Class="eWeb.UI.Controls.TestBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls" xmlns:s="clr-namespace:eWeb.UI.Shell"
+             Focusable="False" Foreground="{DynamicResource TextBrush}" AutomationProperties.Name="Test this page">
+    <Border Background="{DynamicResource SecondaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Reset" Margin="8,0,0,0" Command="{Binding ResetCommand}" AutomationProperties.Name="End the test in this tab" />
+                <Button Style="{DynamicResource SmallIconButton}" Width="30" Height="30" Content="&#xE711;" Margin="4,0,0,0" ToolTip="Close, and end every test in this window" AutomationProperties.Name="Close the test bar" Command="{Binding ToggleCommand}" />
+            </StackPanel>
+            <WrapPanel>
+                <ComboBox Width="190" Margin="0,0,8,2" ItemsSource="{x:Static s:TestBarViewModel.Devices}" DisplayMemberPath="Label" SelectedItem="{Binding Device}" AutomationProperties.Name="Device" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,8,2" IsEnabled="{Binding HasSize}">
+                    <TextBox Width="58" Text="{Binding Width, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnSizeKey" LostKeyboardFocus="OnSizeLeft" AutomationProperties.Name="Width" ToolTip="Width, from 50 to 5000" />
+                    <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource SecondaryTextBrush}" />
+                    <TextBox Width="58" Text="{Binding Height, UpdateSourceTrigger=PropertyChanged}" KeyDown="OnSizeKey" LostKeyboardFocus="OnSizeLeft" AutomationProperties.Name="Height" ToolTip="Height, from 50 to 5000" />
+                    <Button Style="{DynamicResource SmallIconButton}" Width="30" Height="30" Margin="4,0,0,0" Content="&#xE7AD;" ToolTip="Turn the device" AutomationProperties.Name="Turn the device" Command="{Binding RotateCommand}" />
+                    <TextBlock Text="{Binding Scale}" VerticalAlignment="Center" Margin="6,0,0,0" ToolTip="Drawn smaller to fit into the window" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Scale, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+                </StackPanel>
+                <CheckBox Content="Touch" IsChecked="{Binding IsMobile}" VerticalAlignment="Center" Margin="0,0,14,2" ToolTip="The mouse works like a finger, and the page learns that it runs on an Android phone. Reloads the page." />
+                <ComboBox Width="124" Margin="0,0,8,2" ItemsSource="{x:Static s:TestBarViewModel.Speeds}" DisplayMemberPath="Name" SelectedItem="{Binding Speed}" AutomationProperties.Name="Network speed" />
+                <ComboBox Width="150" Margin="0,0,8,2" ItemsSource="{x:Static s:TestBarViewModel.Slowdowns}" DisplayMemberPath="Label" SelectedItem="{Binding Slowdown}" AutomationProperties.Name="Processor speed" />
+                <CheckBox Content="Skip cache" IsChecked="{Binding SkipsCache}" VerticalAlignment="Center" Margin="0,0,14,2" ToolTip="Loads every file again from the server" />
+                <Button x:Name="BlockButton" Content="{Binding BlockedText}" Margin="0,0,0,2" Click="OnBlock" AutomationProperties.Name="Block addresses" ToolTip="Addresses this page cannot load" />
+                <Popup x:Name="BlockPopup" PlacementTarget="{Binding ElementName=BlockButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" Closed="OnBlockClosed">
+                    <Border Style="{DynamicResource FloatingPanel}" Padding="14" Width="360">
+                        <StackPanel>
+                            <TextBlock Text="Blocked addresses" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Style="{DynamicResource Caption}" Margin="0,2,0,8" Text="One for each line, such as *.js or example.com/ads. Only for this tab, and only while the test bar is open." />
+                            <TextBox x:Name="Patterns" Text="{Binding Blocked, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="110" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Addresses to block" />
+                            <Button Style="{DynamicResource AccentButton}" Content="Block" HorizontalAlignment="Right" Margin="0,10,0,0" Click="OnBlockDone" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </WrapPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

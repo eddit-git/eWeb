@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      integration:
+        description: Run the tests with the real engine too
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore eWeb.sln --locked-mode -p:Platform=x64
+      - run: dotnet build eWeb.sln -c Release -p:Platform=x64 --no-restore
+      - run: dotnet test --project tests/eWeb.Tests/eWeb.Tests.csproj -c Release -p:Platform=x64 --no-build
+      # Needs the WebView2 Runtime on the build machine.
+      - if: ${{ inputs.integration }}
+        run: dotnet test --project tests/eWeb.IntegrationTests/eWeb.IntegrationTests.csproj -c Release -p:Platform=x64 --no-build

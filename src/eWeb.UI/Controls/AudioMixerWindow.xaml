@@ -1,0 +1,45 @@
+<Window x:Class="eWeb.UI.Controls.AudioMixerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="eWeb Audio Mixer &amp; Enhancer" Width="420" Height="410" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <StackPanel Margin="22">
+        <DockPanel Margin="0,0,0,14">
+            <Button DockPanel.Dock="Right" Content="Reset defaults" Click="OnReset" Padding="10,4" />
+            <StackPanel>
+                <TextBlock Text="Audio Mixer &amp; Enhancer" FontSize="{DynamicResource Font16}" FontWeight="SemiBold" />
+                <TextBlock Style="{DynamicResource Caption}" Text="Applies live to all tabs (YouTube, streams, music, podcasts)." Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <WrapPanel Margin="0,0,0,14">
+            <Button Content="Default" Click="OnPresetDefault" Margin="0,0,6,6" Padding="10,4" />
+            <Button Content="Bass Boost" Click="OnPresetBass" Margin="0,0,6,6" Padding="10,4" />
+            <Button Content="Podcast / Voice" Click="OnPresetVoice" Margin="0,0,6,6" Padding="10,4" />
+            <Button Content="Max Loudness" Click="OnPresetLoud" Margin="0,0,6,6" Padding="10,4" />
+        </WrapPanel>
+
+        <DockPanel Margin="0,4,0,2">
+            <TextBlock x:Name="GainLabel" DockPanel.Dock="Right" Text="100%" FontWeight="SemiBold" />
+            <TextBlock Text="Volume boost (0% - 400%)" />
+        </DockPanel>
+        <Slider x:Name="GainSlider" Minimum="0" Maximum="400" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnChanged" />
+
+        <DockPanel Margin="0,10,0,2">
+            <TextBlock x:Name="BassLabel" DockPanel.Dock="Right" Text="0 dB" FontWeight="SemiBold" />
+            <TextBlock Text="Bass boost (120 Hz)" />
+        </DockPanel>
+        <Slider x:Name="BassSlider" Minimum="-12" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnChanged" />
+
+        <DockPanel Margin="0,10,0,2">
+            <TextBlock x:Name="TrebleLabel" DockPanel.Dock="Right" Text="0 dB" FontWeight="SemiBold" />
+            <TextBlock Text="Treble (4 kHz)" />
+        </DockPanel>
+        <Slider x:Name="TrebleSlider" Minimum="-12" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnChanged" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <CheckBox x:Name="CompressorBox" Content="Vocal &amp; loudness compressor" Margin="0,0,18,0" Click="OnToggle" />
+            <CheckBox x:Name="MonoBox" Content="Force mono" Click="OnToggle" />
+        </StackPanel>
+    </StackPanel>
+</Window>

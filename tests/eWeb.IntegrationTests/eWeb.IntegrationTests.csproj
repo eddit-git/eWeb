@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\eWeb.Core\eWeb.Core.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Diagnostics\eWeb.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.Chromium\eWeb.Chromium.csproj" />
+    <ProjectReference Include="..\..\src\eWeb.App\eWeb.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Every test class starts a Chromium of its own, and more than a few at once starve each other -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

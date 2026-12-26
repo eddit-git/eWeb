@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\eWeb.Core\eWeb.Core.csproj" />
+    <ProjectReference Include="..\eWeb.Storage\eWeb.Storage.csproj" />
+    <ProjectReference Include="..\eWeb.Vault\eWeb.Vault.csproj" />
+  </ItemGroup>
+</Project>

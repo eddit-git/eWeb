@@ -1,0 +1,169 @@
+<UserControl x:Class="eWeb.UI.Controls.AddressBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             xmlns:core="clr-namespace:eWeb.Core;assembly=eWeb.Core"
+             x:Name="Root" Focusable="False">
+    <Grid x:Name="Pill" Height="36">
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1.5" CornerRadius="{DynamicResource LargeRadius}" />
+        <Border x:Name="FocusGlow" BorderBrush="{DynamicResource AccentGradientBrush}" BorderThickness="1.5" CornerRadius="{DynamicResource LargeRadius}" Opacity="0" />
+        <DockPanel Margin="4,0">
+            <Button x:Name="SiteButton" DockPanel.Dock="Left" Style="{DynamicResource IconButton}" Width="Auto" Height="28" Padding="8,0" Click="OnSiteClick" AutomationProperties.Name="Site information">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                <Setter Property="Text" Value="&#xE721;" />
+                                <Setter Property="FontSize" Value="{DynamicResource Icon13}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActiveTab.Security.Level}" Value="Secure">
+                                        <Setter Property="Text" Value="&#xE72E;" /><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActiveTab.Security.Level}" Value="NotSecure">
+                                        <Setter Property="Text" Value="&#xE7BA;" /><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActiveTab.Content}" Value="Problem">
+                                        <Setter Property="Text" Value="&#xE783;" /><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="Not secure" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Font12}" Margin="7,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers><DataTrigger Binding="{Binding ActiveTab.Security.Level}" Value="NotSecure"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="Imitates another address" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Font12}" Margin="7,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource ErrorBrush}"
+                               Visibility="{Binding Omnibox.Display.IsSuspicious, Converter={StaticResource ShowWhen}}" />
+                </StackPanel>
+            </Button>
+            <StackPanel x:Name="Trailing" DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="StarButton" Style="{DynamicResource IconButton}" Width="30" Height="28" FontSize="{DynamicResource Icon14}" Command="{Binding RunCommand}" CommandParameter="page.bookmark" ToolTip="Bookmark this page" AutomationProperties.Name="Bookmark this page" Visibility="{Binding Star.IsShown, Converter={StaticResource ShowWhen}}">
+                    <TextBlock>
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                <Setter Property="Text" Value="&#xE734;" /><Setter Property="FontSize" Value="{DynamicResource Icon14}" /><Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+                                <Style.Triggers><DataTrigger Binding="{Binding Star.IsBookmarked}" Value="True"><Setter Property="Text" Value="&#xE735;" /><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Button>
+                <Button x:Name="ZoomButton" Style="{DynamicResource IconButton}" Width="Auto" Height="28" Padding="8,0" FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource Icon12}" ToolTip="Reset zoom"
+                        Command="{Binding RunCommand}" CommandParameter="page.zoomReset" Content="{Binding ActiveTab.Zoom}" ContentStringFormat="{}{0:P0}" />
+            </StackPanel>
+            <Grid>
+                <TextBox x:Name="Box" Text="{Binding Omnibox.Text, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Address and search"
+                         PreviewKeyDown="OnBoxKeyDown" TextChanged="OnBoxTextChanged" GotKeyboardFocus="OnBoxFocused" LostKeyboardFocus="OnBoxLostFocus"
+                         PreviewMouseLeftButtonDown="OnBoxMouseDown" ContextMenuOpening="OnBoxMenuOpening">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Margin="4,0" VerticalAlignment="Center" /></ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+                <TextBlock x:Name="Shown" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"><Run Text="{Binding Omnibox.Display.Prefix, Mode=OneWay}" Foreground="{DynamicResource MutedTextBrush}" /><Run Text="{Binding Omnibox.Display.Host, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" /><Run Text="{Binding Omnibox.Display.Suffix, Mode=OneWay}" Foreground="{DynamicResource MutedTextBrush}" /></TextBlock>
+                <TextBlock x:Name="Hint" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource MutedTextBrush}" Text="Search or enter an address. Type @ for commands" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </DockPanel>
+
+        <Popup x:Name="SuggestionPopup" PlacementTarget="{Binding ElementName=Pill}" Placement="Bottom" HorizontalOffset="-16" AllowsTransparency="True" Focusable="False">
+            <Border x:Name="SuggestionPanel" Style="{StaticResource FloatingPanel}" Padding="6" Width="{Binding ActualWidth, ElementName=Pill}">
+                <ListBox x:Name="List" ItemsSource="{Binding Omnibox.Suggestions}" Focusable="False" AutomationProperties.Name="Suggestions">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnSuggestionPressed" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" Width="26" FontSize="{DynamicResource Icon13}" Foreground="{DynamicResource SecondaryTextBrush}" TextAlignment="Left" />
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" Foreground="{DynamicResource MutedTextBrush}" MaxWidth="380" Margin="20,0,0,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="StarPopup" PlacementTarget="{Binding ElementName=StarButton}" Placement="Bottom" HorizontalOffset="-260" AllowsTransparency="True" StaysOpen="False" xmlns:c="clr-namespace:eWeb.UI.Controls">
+            <Border x:Name="StarPanel" Style="{StaticResource FloatingPanel}" Padding="18" Width="350" DataContext="{Binding Star}" KeyDown="OnStarKeyDown">
+                <StackPanel>
+                    <TextBlock Text="{Binding Heading}" FontSize="{DynamicResource Font15}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,14" />
+                    <c:BookmarkForm x:Name="StarForm" DataContext="{Binding Editor}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <Button Style="{DynamicResource AccentButton}" Content="Done" Command="{Binding DoneCommand}" /><Button Content="Remove" Margin="8,0,0,0" Command="{Binding RemoveCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="SharePopup" PlacementTarget="{Binding ElementName=StarButton}" Placement="Bottom" HorizontalOffset="-260" AllowsTransparency="True" StaysOpen="False" xmlns:c="clr-namespace:eWeb.UI.Controls">
+            <Border x:Name="SharePanel" Style="{StaticResource FloatingPanel}" Padding="18" Width="350" DataContext="{Binding Share}" TextElement.Foreground="{DynamicResource TextBrush}" KeyDown="OnShareKeyDown">
+                <StackPanel>
+                    <TextBlock Text="Share this page" FontSize="{DynamicResource Font15}" FontWeight="SemiBold" />
+                    <!-- Phones need dark squares on white, whatever the theme. -->
+                    <Border Background="White" CornerRadius="{DynamicResource MediumRadius}" Padding="4" Margin="0,14,0,0" HorizontalAlignment="Center" Visibility="{Binding Code, Converter={x:Static c:ShowWhenPresent.Instance}}">
+                        <Image Width="200" Height="200" Source="{Binding Code}" RenderOptions.BitmapScalingMode="NearestNeighbor" AutomationProperties.Name="QR code of the address" />
+                    </Border>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,14,0,0" Text="This address is too long for a QR code." Visibility="{Binding Code, Converter={x:Static c:HideWhenPresent.Instance}}" />
+                    <TextBox Margin="0,14,0,0" Text="{Binding Address, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Address to share" />
+                    <CheckBox Margin="0,12,0,0" Content="Leave out tracking parameters" IsChecked="{Binding LeavesOutTracking}" Visibility="{Binding HasTracking, Converter={StaticResource ShowWhen}}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="ShareCopy" Style="{DynamicResource AccentButton}" Content="Copy" Command="{Binding CopyCommand}" /><Button Content="Email" Margin="8,0,0,0" Command="{Binding EmailCommand}" /><Button Content="Save QR code" Margin="8,0,0,0" Command="{Binding SaveCodeCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <Popup x:Name="SitePopup" PlacementTarget="{Binding ElementName=SiteButton}" Placement="Bottom" HorizontalOffset="-16" AllowsTransparency="True" StaysOpen="False">
+            <Border x:Name="SitePanel" Style="{StaticResource FloatingPanel}" Padding="18" Width="372">
+                <StackPanel>
+                    <TextBlock Text="{Binding Omnibox.Display.Host}" FontSize="{DynamicResource Font15}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" />
+                    <TextBlock x:Name="SiteSummary" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding ActiveTab.Security.Certificate, Converter={x:Static c:ShowWhenPresent.Instance}}" xmlns:c="clr-namespace:eWeb.UI.Controls">
+                        <TextBlock Text="Certificate" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,6" />
+                        <TextBlock Style="{StaticResource Caption}"><Run Text="Issued to " /><Run Text="{Binding ActiveTab.Security.Certificate.Subject, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Caption}"><Run Text="Issued by " /><Run Text="{Binding ActiveTab.Security.Certificate.Issuer, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Caption}"><Run Text="Valid until " /><Run Text="{Binding ActiveTab.Security.Certificate.ValidTo, Mode=OneWay, StringFormat=d}" Foreground="{DynamicResource TextBrush}" /></TextBlock>
+                        <TextBlock Style="{StaticResource Caption}"><Run Text="Encrypted with " /><Run Text="{Binding ActiveTab.Security.Certificate.Protocol, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" /><Run Text=", " /><Run Text="{Binding ActiveTab.Security.Certificate.Cipher, Mode=OneWay}" Foreground="{DynamicResource TextBrush}" /></TextBlock>
+                    </StackPanel>
+                    <StackPanel DataContext="{Binding Site}" TextElement.Foreground="{DynamicResource TextBrush}" Visibility="{Binding IsWebPage, Converter={StaticResource ShowWhen}}">
+                        <TextBlock Text="This site may" FontWeight="SemiBold" Margin="0,16,0,6" />
+                        <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3">
+                                        <ComboBox DockPanel.Dock="Right" Width="150" ItemsSource="{Binding Choices}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Value}" AutomationProperties.Name="{Binding Info.Title}" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Info.Glyph}" Width="26" FontSize="{DynamicResource Icon14}" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock Text="{Binding Info.Title}" VerticalAlignment="Center" ToolTip="{Binding Info.Description}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </c:ItemList>
+                        <DockPanel Margin="0,3" Visibility="{Binding HasCookieRule, Converter={StaticResource ShowWhen}}">
+                            <ComboBox DockPanel.Dock="Right" Width="150" ItemsSource="{Binding CookieRules}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding CookieRule}" AutomationProperties.Name="Keep cookies" />
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8F1;" Width="26" FontSize="{DynamicResource Icon14}" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBlock Text="Keep cookies" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <DockPanel Margin="0,3" Visibility="{Binding HasLook, Converter={StaticResource ShowWhen}}">
+                            <ComboBox DockPanel.Dock="Right" Width="150" ItemsSource="{Binding Darknesses}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Darkness}" AutomationProperties.Name="Colors" />
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE793;" Width="26" FontSize="{DynamicResource Icon14}" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            <TextBlock VerticalAlignment="Center"><Run Text="Colors, " /><Hyperlink Command="{Binding EditLookCommand}" Click="OnSiteLeave" Foreground="{DynamicResource HighlightBrush}">own CSS</Hyperlink></TextBlock>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0" Text="Scripts, pictures and permissions already in use change when the page is reloaded." />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Cookies and data" Command="{Binding OpenDataCommand}" Click="OnSiteLeave" /><Button Content="All permissions" Margin="8,0,0,0" Command="{Binding OpenPermissionsCommand}" Click="OnSiteLeave" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

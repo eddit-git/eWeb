@@ -1,0 +1,161 @@
+<UserControl x:Class="eWeb.UI.Pages.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition /></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource SecondaryBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,22,14,14">
+                <TextBlock DockPanel.Dock="Top" Style="{DynamicResource PageTitle}" FontSize="{DynamicResource Font22}" Text="History" Margin="10,0,0,16" />
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Button Content="Clear browsing data" Command="{Binding ClearDataCommand}" />
+                    <Button Content="History settings" Margin="0,8,0,0" Command="{Binding OpenSettingsCommand}" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}" AutomationProperties.Name="Sections">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="AutomationProperties.Name" Value="{Binding Name}" /></Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{DynamicResource Icon}" Text="{Binding Glyph}" Width="28" Foreground="{DynamicResource SecondaryTextBrush}" TextAlignment="Left" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel MaxWidth="900" Margin="36,26,36,40">
+                <DockPanel Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Delete these" ToolTip="Forget every visit that matches the search and the days" Command="{Binding DeleteShownCommand}" Visibility="{Binding IsPages, Converter={StaticResource ShowWhen}}" />
+                        <Button Content="Import" Command="{Binding ImportSessionCommand}" Visibility="{Binding IsSessions, Converter={StaticResource ShowWhen}}" />
+                        <Button Style="{DynamicResource AccentButton}" Content="Save open windows" Margin="8,0,0,0" Command="{Binding SaveSessionCommand}" Visibility="{Binding IsSessions, Converter={StaticResource ShowWhen}}" />
+                    </StackPanel>
+                    <TextBlock Style="{DynamicResource PageTitle}" FontSize="{DynamicResource Font24}" Text="{Binding Section.Name}" />
+                </DockPanel>
+
+                <Border Style="{DynamicResource Card}" Margin="0,0,0,12" Visibility="{Binding IsPaused, Converter={StaticResource ShowWhen}}">
+                    <TextBlock TextWrapping="Wrap" Text="Remembering visited pages is turned off, so nothing new appears here." />
+                </Border>
+
+                <Grid Margin="0,0,0,8" Visibility="{Binding IsSearchable, Converter={StaticResource ShowWhen}}">
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBox Tag="Search titles and addresses" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=200}" AutomationProperties.Name="Search history" />
+                    <ComboBox Grid.Column="1" Width="160" Margin="8,0,0,0" ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" AutomationProperties.Name="Days" Visibility="{Binding IsPages, Converter={StaticResource ShowWhen}}" />
+                    <ComboBox Grid.Column="1" Width="160" Margin="8,0,0,0" ItemsSource="{Binding SiteOrders}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ByVisits}" AutomationProperties.Name="Order" Visibility="{Binding IsSites, Converter={StaticResource ShowWhen}}" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8" Visibility="{Binding IsCustom, Converter={StaticResource ShowWhen}}">
+                    <TextBlock Text="From" VerticalAlignment="Center" Margin="2,0,8,0" />
+                    <TextBox Width="130" Tag="2026-01-01" Text="{Binding From, UpdateSourceTrigger=PropertyChanged, Delay=300}" AutomationProperties.Name="First day" />
+                    <TextBlock Text="to" VerticalAlignment="Center" Margin="10,0" />
+                    <TextBox Width="130" Tag="2026-01-31" Text="{Binding To, UpdateSourceTrigger=PropertyChanged, Delay=300}" AutomationProperties.Name="Last day" />
+                </StackPanel>
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="2,4,0,8" Foreground="{DynamicResource SecondaryTextBrush}" Visibility="{Binding Message, Converter={x:Static c:ShowWhenPresent.Instance}}" AutomationProperties.LiveSetting="Polite" />
+
+                <StackPanel Visibility="{Binding IsPages, Converter={StaticResource ShowWhen}}">
+                    <Button HorizontalAlignment="Left" Command="{Binding ClearHostCommand}" Margin="0,4" ToolTip="Show all sites" Visibility="{Binding Host, Converter={x:Static c:ShowWhenPresent.Instance}}" AutomationProperties.Name="Show all sites">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Host, StringFormat=Only {0}}" /><TextBlock Style="{DynamicResource Icon}" Text="&#xE711;" FontSize="{DynamicResource Icon10}" Margin="10,0,0,0" /></StackPanel>
+                    </Button>
+                    <c:ItemList ItemsSource="{Binding Days}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Style="{DynamicResource SectionTitle}" Text="{Binding Title}" />
+                                    <Border Style="{DynamicResource Card}" Padding="6">
+                                        <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon11}" Content="&#xE711;" Command="{Binding DataContext.DeleteCommand, ElementName=Root}" CommandParameter="{Binding}" ToolTip="Forget this visit" AutomationProperties.Name="{Binding Title, StringFormat=Forget {0}}" />
+                                                        <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="28" Height="28" FontSize="{DynamicResource Icon12}" Content="&#xE71C;" Command="{Binding DataContext.ShowOnlyCommand, ElementName=Root}" CommandParameter="{Binding Host}" ToolTip="Only this site" AutomationProperties.Name="{Binding Host, StringFormat=Only {0}}" />
+                                                        <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" MouseDown="OnRowDown" ToolTip="{Binding Address}" AutomationProperties.Name="{Binding Title}">
+                                                            <DockPanel>
+                                                                <TextBlock Text="{Binding Time}" Width="46" VerticalAlignment="Center" Foreground="{DynamicResource MutedTextBrush}" />
+                                                                <c:SiteIcon Source="{Binding Picture}" Margin="0,0,11,0" />
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Margin="14,0,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Host}" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Margin="14,0,0,0" MaxWidth="240" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                            </DockPanel>
+                                                        </Button>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </c:ItemList>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </c:ItemList>
+                    <Button Content="Show more" HorizontalAlignment="Center" Margin="0,18,0,0" Command="{Binding ShowMoreCommand}" Visibility="{Binding HasMore, Converter={StaticResource ShowWhen}}" />
+                </StackPanel>
+
+                <c:ItemList ItemsSource="{Binding SiteRows}" Focusable="False" Visibility="{Binding IsSites, Converter={StaticResource ShowWhen}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{DynamicResource Card}" Padding="16,10" Margin="0,0,0,6">
+                                <DockPanel>
+                                    <c:SiteIcon DockPanel.Dock="Left" Source="{Binding Picture}" Width="20" Height="20" Margin="0,0,14,0" />
+                                    <Button DockPanel.Dock="Right" Content="Forget" Margin="8,0,0,0" VerticalAlignment="Center" Command="{Binding DataContext.DeleteSiteCommand, ElementName=Root}" CommandParameter="{Binding Host}" AutomationProperties.Name="{Binding Host, StringFormat=Forget {0}}" />
+                                    <Button DockPanel.Dock="Right" Content="Show visits" VerticalAlignment="Center" Command="{Binding DataContext.ShowOnlyCommand, ElementName=Root}" CommandParameter="{Binding Host}" AutomationProperties.Name="{Binding Host, StringFormat=Show visits to {0}}" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Host}" FontSize="{DynamicResource Font14}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Style="{DynamicResource Caption}" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+
+                <c:ItemList ItemsSource="{Binding SessionRows}" Focusable="False" Visibility="{Binding IsSessions, Converter={StaticResource ShowWhen}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{DynamicResource Card}" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Icon}" Text="{Binding Glyph}" FontSize="{DynamicResource Icon18}" Width="34" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ToggleButton x:Name="Details" Style="{DynamicResource DisclosureButton}" Content="Tabs" AutomationProperties.Name="{Binding Title, StringFormat=Tabs of {0}}" />
+                                            <Button Content="Export" Margin="8,0,0,0" Command="{Binding DataContext.ExportSessionCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Export {0}}" />
+                                            <Button Content="Delete" Margin="8,0,0,0" Command="{Binding DataContext.DeleteSessionCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Delete {0}}" />
+                                            <Button Content="Open" Style="{DynamicResource AccentButton}" Margin="8,0,0,0" Command="{Binding DataContext.RestoreSessionCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Open {0}}" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,14,0">
+                                            <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Font14}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Style="{DynamicResource Caption}" Text="{Binding Detail}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <c:ItemList x:Name="Tabs" ItemsSource="{Binding Tabs}" Margin="34,12,0,0" Visibility="Collapsed" Focusable="False">
+                                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}" ToolTip="{Binding Address}" Margin="0,2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryTextBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
+                                    </c:ItemList>
+                                </StackPanel>
+                            </Border>
+                            <DataTemplate.Triggers><Trigger SourceName="Details" Property="IsChecked" Value="True"><Setter TargetName="Tabs" Property="Visibility" Value="Visible" /></Trigger></DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+
+                <c:ItemList ItemsSource="{Binding ClosedRows}" Focusable="False" Visibility="{Binding IsClosed, Converter={StaticResource ShowWhen}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.ReopenCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Reopen {0}}">
+                                <DockPanel>
+                                    <TextBlock Style="{DynamicResource Icon}" Text="{Binding Glyph}" Width="30" TextAlignment="Left" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" FontSize="{DynamicResource Font12}" MaxWidth="380" Margin="14,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+
+                <TextBlock Style="{DynamicResource Caption}" Margin="2,14,0,0" Text="{Binding EmptyText}" Visibility="{Binding EmptyText, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

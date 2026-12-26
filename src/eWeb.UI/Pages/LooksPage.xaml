@@ -1,0 +1,57 @@
+<UserControl x:Class="eWeb.UI.Pages.LooksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="pack://application:,,,/eWeb.UI;component/Pages/SettingRow.xaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Root" MaxWidth="860" Margin="36,28,36,40">
+            <TextBlock Style="{DynamicResource PageTitle}" Text="Look of websites" />
+            <TextBlock Style="{DynamicResource Caption}" Text="Darken sites that are too bright, or change them with your own CSS rules. This is kept on this PC only." />
+            <ContentControl Margin="0,16,0,0" Focusable="False" Content="{Binding General}" ContentTemplate="{StaticResource SettingRow}" />
+
+            <Border Style="{DynamicResource Card}" Margin="0,16,0,0" Visibility="{Binding Host, Converter={x:Static c:ShowWhenPresent.Instance}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Host}" FontSize="{DynamicResource Font18}" FontWeight="SemiBold" />
+                    <DockPanel Margin="0,14,0,0">
+                        <ComboBox DockPanel.Dock="Right" Width="180" ItemsSource="{Binding Darknesses}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Darkness}" AutomationProperties.Name="Colors" />
+                        <TextBlock Text="Colors" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="Own CSS rules" Margin="0,14,0,6" />
+                    <TextBox Text="{Binding Css, UpdateSourceTrigger=PropertyChanged}" Tag="body { font-size: 18px !important; }" AcceptsReturn="True" AcceptsTab="False" MinHeight="180" MaxHeight="420" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Own CSS rules" />
+                    <TextBlock Style="{DynamicResource Caption}" Margin="0,8,0,0" Text="Add !important to a rule if the site wins. Rules apply to the page itself, not to other pages embedded in it." />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <Button Style="{DynamicResource AccentButton}" Content="Save" Command="{Binding SaveCommand}" /><Button Content="Cancel" Margin="8,0,0,0" Command="{Binding CancelCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{DynamicResource SectionTitle}" Text="Sites with their own look" />
+            <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource Card}" Margin="0,0,0,8" Padding="16,10">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE74D;" ToolTip="Remove" Command="{Binding DataContext.RemoveCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Host, StringFormat=Remove {0}}" />
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Content="&#xE70F;" ToolTip="Edit" Margin="0,0,4,0" Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Host, StringFormat=Edit {0}}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Host}" FontSize="{DynamicResource Font14}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{DynamicResource Caption}"><Run Text="{Binding Darkness, Mode=OneWay}" /><Run Text=" colors, " /><Run Text="{Binding Css.Length, Mode=OneWay}" /><Run Text=" characters of own rules" /></TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </c:ItemList>
+            <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Content="Add" Margin="8,0,0,0" Command="{Binding AddCommand}" />
+                <TextBox Tag="example.com" Text="{Binding NewHost, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Site" />
+            </DockPanel>
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Margin="4,8,0,0" Visibility="{Binding Error, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

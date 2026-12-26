@@ -1,0 +1,16 @@
+.eweb-json { color-scheme: dark; background: #0b1019; }
+.eweb-json body { margin: 0; color: #e8f0fc; font: 13px/1.6 "Cascadia Mono", Consolas, monospace; }
+.eweb-json header { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #26364c; background: #101826; }
+.eweb-json button { padding: 5px 12px; border: 1px solid #26364c; border-radius: 6px; background: #1b2a3d; color: inherit; font: 13px "Segoe UI", sans-serif; cursor: pointer; }
+.eweb-json button:hover { background: #24354b; }
+.eweb-json main, .eweb-json body > pre { margin: 0; padding: 14px 18px 40px; }
+.eweb-json [hidden] { display: none; }
+.eweb-json body > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.eweb-json-node > :not(summary) { margin-left: 20px; }
+.eweb-json-node > summary { cursor: pointer; }
+.eweb-json-line { padding-left: 14px; overflow-wrap: anywhere; }
+.eweb-json-key { color: #38bdf8; }
+.eweb-json-string { color: #34d399; }
+.eweb-json-number { color: #fbbf24; }
+.eweb-json-boolean, .eweb-json-null { color: #a79bff; }
+.eweb-json-count { color: #94a7bf; }

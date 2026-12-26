@@ -1,0 +1,107 @@
+<UserControl x:Class="eWeb.UI.Pages.TabsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:eWeb.UI.Controls"
+             Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel x:Name="Root" MaxWidth="900" Margin="36,28,36,40">
+            <DockPanel Margin="0,0,0,14">
+                <Button DockPanel.Dock="Right" Content="Settings" VerticalAlignment="Center" Command="{Binding OpenSettingsCommand}" />
+                <StackPanel>
+                    <TextBlock Style="{DynamicResource PageTitle}" Text="Tabs" />
+                    <TextBlock Style="{DynamicResource Caption}" Text="{Binding Summary}" />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel Margin="0,0,0,10">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Close duplicates" Margin="8,0,0,0" Command="{Binding CloseDuplicatesCommand}" IsEnabled="{Binding HasDuplicates}" />
+                    <Button Content="Unload background tabs" Margin="8,0,0,0" Command="{Binding UnloadAllCommand}" />
+                </StackPanel>
+                <TextBox Tag="Search open tabs" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=120}" AutomationProperties.Name="Search open tabs" />
+            </DockPanel>
+            <Border Style="{DynamicResource Card}" Padding="6">
+                <c:ItemList ItemsSource="{Binding Rows}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon11}" Content="&#xE711;" ToolTip="Close" Command="{Binding DataContext.CloseCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Close {0}}" />
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE7E8;" ToolTip="Unload from memory" IsEnabled="{Binding CanUnload}" Command="{Binding DataContext.UnloadCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Unload {0}}" />
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon13}" Content="&#xE708;" ToolTip="Put to sleep" IsEnabled="{Binding CanSleep}" Command="{Binding DataContext.SleepCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Put {0} to sleep}" />
+                                <Button Style="{DynamicResource RowButton}" Command="{Binding DataContext.ShowCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+                                    <DockPanel>
+                                        <c:SiteIcon Source="{Binding Picture}" Glyph="{Binding Tab.Glyph}" Margin="0,0,12,0" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" ToolTip="{Binding MemoryNote}" Width="70" TextAlignment="Right" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource SecondaryTextBrush}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Margin="14,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource AccentBrush}" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource Font12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedTextBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </c:ItemList>
+            </Border>
+            <TextBlock Style="{DynamicResource Caption}" Margin="2,8,0,0" Text="Memory is an estimate. Pages of the same site can share a process, which then counts for each of them." />
+
+            <DockPanel Margin="0,10,0,0">
+                <Button DockPanel.Dock="Right" Content="Save the tabs of this window" VerticalAlignment="Bottom" Margin="0,0,0,10" Command="{Binding SaveAllCommand}" IsEnabled="{Binding CanKeep}" />
+                <TextBlock Style="{DynamicResource SectionTitle}" Text="Collections" />
+            </DockPanel>
+            <TextBlock Style="{DynamicResource Caption}" Text="{Binding CollectionsText}" Visibility="{Binding CollectionsText, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+            <c:ItemList ItemsSource="{Binding Collections}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource Card}" Margin="0,0,0,8">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ToggleButton x:Name="Details" Style="{DynamicResource DisclosureButton}" Content="Tabs" AutomationProperties.Name="{Binding Title, StringFormat=Tabs of {0}}" />
+                                        <Button Content="Delete" Margin="8,0,0,0" Command="{Binding DataContext.DeleteCollectionCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Delete {0}}" />
+                                        <Button Content="Open in new window" Margin="8,0,0,0" Command="{Binding DataContext.OpenCollectionInWindowCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Open {0} in a new window}" />
+                                        <Button Content="Open" Style="{DynamicResource AccentButton}" Margin="8,0,0,0" Command="{Binding DataContext.OpenCollectionCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title, StringFormat=Open {0}}" />
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="{Binding Title}" FontSize="{DynamicResource Font14}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Style="{DynamicResource Caption}" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <c:ItemList x:Name="Tabs" ItemsSource="{Binding Tabs}" Margin="0,12,0,0" Visibility="Collapsed" Focusable="False">
+                                    <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}" ToolTip="{Binding Address}" Margin="0,2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryTextBrush}" /></DataTemplate></ItemsControl.ItemTemplate>
+                                </c:ItemList>
+                            </StackPanel>
+                        </Border>
+                        <DataTemplate.Triggers><Trigger SourceName="Details" Property="IsChecked" Value="True"><Setter TargetName="Tabs" Property="Visibility" Value="Visible" /></Trigger></DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </c:ItemList>
+
+            <TextBlock Style="{DynamicResource SectionTitle}" Text="Grouping rules" />
+            <TextBlock Style="{DynamicResource Caption}" Margin="0,0,0,10" Text="A tab that opens one of these sites joins the group by itself. A tab that you take out of the group stays out while it shows that site." />
+            <c:ItemList ItemsSource="{Binding Rules}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource Card}" Padding="16,8" Margin="0,0,0,6">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{DynamicResource IconButton}" Width="30" Height="30" FontSize="{DynamicResource Icon11}" Content="&#xE711;" ToolTip="Delete rule" Command="{Binding DataContext.DeleteRuleCommand, ElementName=Root}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Pattern, StringFormat=Delete the rule for {0}}" />
+                                <Border DockPanel.Dock="Right" CornerRadius="{DynamicResource SmallRadius}" Background="{Binding Color}" Padding="9,3" VerticalAlignment="Center" Margin="10,0">
+                                    <TextBlock Text="{Binding Group}" FontSize="{DynamicResource Font12}" FontWeight="SemiBold" Foreground="{DynamicResource BackgroundBrush}" MaxWidth="200" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                                <TextBlock Text="{Binding Pattern}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </c:ItemList>
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="200" /><ColumnDefinition Width="130" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <TextBox Tag="example.com" Text="{Binding Site, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Site" />
+                <TextBox Grid.Column="1" Margin="8,0,0,0" Tag="Name of the group" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name of the group" />
+                <ComboBox Grid.Column="2" Margin="8,0" ItemsSource="{Binding Colors}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Color}" AutomationProperties.Name="Color of the group" />
+                <Button Grid.Column="3" Style="{DynamicResource AccentButton}" Content="Add rule" Command="{Binding AddRuleCommand}" />
+            </Grid>
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" Margin="4,8,0,0" Visibility="{Binding Error, Converter={x:Static c:ShowWhenPresent.Instance}}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
