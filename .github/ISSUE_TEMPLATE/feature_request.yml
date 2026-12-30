@@ -1,0 +1,26 @@
+name: Feature Request
+description: Suggest a new feature, privacy enhancement, UI improvement, or optimization for eWeb.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What would you like to see added or improved in eWeb?
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why is this useful?
+      description: Describe the problem it solves or the workflow it improves.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Proposed Implementation or Examples
+      description: Optional UI ideas, shortcuts, or references to how other browsers handle it.
+    validations:
+      required: false

@@ -1,7 +1,13 @@
-## What changes for users
+## Summary
 
-## How it was tested
+Describe the changes in this pull request and why they are needed.
 
-- [ ] The solution builds without warnings
-- [ ] Unit and integration tests pass
-- [ ] FEATURE_MATRIX.md and CHANGELOG.md are up to date
+## Related Issue
+
+Closes #(issue)
+
+## Verification
+
+- [ ] `dotnet build eWeb.sln -c Release -p:Platform=x64` succeeds with 0 warnings and 0 errors
+- [ ] `dotnet test tests\eWeb.Tests\eWeb.Tests.csproj -c Release -p:Platform=x64` passes
+- [ ] Tested manually on Windows 10/11 (x64)
