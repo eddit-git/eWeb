@@ -166,8 +166,16 @@
             <c:DeveloperBar x:Name="DeveloperBar" Visibility="{Binding ShowDeveloperBar, Converter={StaticResource ShowWhen}}" />
             <Border x:Name="StatusBar" Background="{DynamicResource SecondaryBackgroundBrush}" Padding="14,4" Visibility="{Binding ShowStatusBar, Converter={StaticResource ShowWhen}}">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding ActiveTab.Zoom, StringFormat={}Zoom {0:P0}}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" />
-                    <TextBlock Text="{Binding EngineDescription}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding ActiveTab.Zoom, StringFormat={}Zoom {0:P0}}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding EngineDescription}" FontSize="{DynamicResource Font12}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
+                        <Button Style="{DynamicResource LinkButton}" Margin="6,0,0,0" Padding="4,0" FontSize="{DynamicResource Font12}"
+                                Foreground="{DynamicResource MutedTextBrush}" Command="{Binding CleanMemoryCommand}"
+                                ToolTip="Click to sleep all inactive background tabs and free RAM"
+                                AutomationProperties.Name="Memory usage and cleaner">
+                            <TextBlock Text="{Binding MemoryStatus}" />
+                        </Button>
+                    </StackPanel>
                 </DockPanel>
             </Border>
         </StackPanel>

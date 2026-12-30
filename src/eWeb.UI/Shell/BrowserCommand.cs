@@ -82,7 +82,7 @@ public static class BrowserCommands
         Create("page.translate", "Translate or show the original", "\uF2B7", w => _ = w.TranslateAsync(), "Ctrl+Shift+Y") with { CanRun = HasPage },
         Create("page.dark", "Darken this site or show its own colors", "\uE793", w => _ = w.ToggleDarkAsync()) with { CanRun = w => w.LookHost is not null },
         Create("page.look", "Own CSS rules for this site", "\uE771", w => w.EditLook()) with { CanRun = w => w.LookHost is not null },
-        Create("page.pictureInPicture", "Show the video in a small window", "\uE8A0", w => _ = w.TogglePictureInPictureAsync(), "Ctrl+Shift+V") with { CanRun = HasPage },
+        Create("page.pictureInPicture", "Show the video in a small window", "\uE8A0", w => _ = w.TogglePictureInPictureAsync(), "Ctrl+I") with { CanRun = HasPage },
         Create("page.copyLink", "Copy page title and address", "\uE71B", w => w.CopyTitleAndAddress()) with { CanRun = HasPage },
 
         Create("page.copyCleanLink", "Copy address without tracking", "\uE71B", w => w.CopyCleanAddress()) with { CanRun = HasPage },

@@ -18,14 +18,20 @@ public static class PopupRules
     // Buttons that open these are common and wanted, and cannot be told apart from the others in any other way.
     private static readonly HashSet<string> Partners = new(StringComparer.Ordinal)
     {
-        // Sign-in
-        "accounts.google.com", "accounts.youtube.com", "appleid.apple.com", "login.microsoftonline.com", "login.live.com", "github.com", "gitlab.com", "discord.com", "id.twitch.tv",
-        "steamcommunity.com", "login.yahoo.com", "oauth.telegram.org", "auth0.com", "okta.com", "accounts.spotify.com",
-        "firebaseapp.com", "web.app", "clerk.accounts.dev", "supabase.co", "b2clogin.com", "auth.openai.com", "tiktok.com", "tiktokv.com",
+        // Sign-in & major official platforms
+        "google.com", "accounts.google.com", "accounts.youtube.com", "apple.com", "appleid.apple.com", "icloud.com",
+        "microsoft.com", "login.microsoftonline.com", "login.live.com", "live.com", "office.com",
+        "github.com", "github.io", "gitlab.com", "discord.com", "twitch.tv", "id.twitch.tv",
+        "steampowered.com", "steamcommunity.com", "epicgames.com", "battle.net", "ea.com", "riotgames.com", "ubisoft.com",
+        "login.yahoo.com", "oauth.telegram.org", "auth0.com", "okta.com", "accounts.spotify.com", "spotify.com",
+        "firebaseapp.com", "web.app", "clerk.accounts.dev", "supabase.co", "b2clogin.com",
+        "openai.com", "auth.openai.com", "anthropic.com", "claude.ai", "x.ai",
+        "tiktok.com", "tiktokv.com", "amazon.com", "slack.com", "zoom.us", "notion.so", "figma.com", "dropbox.com",
+        "adobe.com", "canva.com", "cloudflare.com", "vercel.com", "netlify.com", "imgur.com",
         // Sign-in and sharing
-        "facebook.com", "x.com", "twitter.com", "linkedin.com", "reddit.com", "pinterest.com", "api.whatsapp.com", "web.whatsapp.com", "wa.me", "t.me",
+        "facebook.com", "meta.com", "instagram.com", "messenger.com", "x.com", "twitter.com", "linkedin.com", "reddit.com", "pinterest.com", "api.whatsapp.com", "web.whatsapp.com", "wa.me", "t.me",
         // Payment
-        "paypal.com", "checkout.stripe.com", "pay.google.com", "klarna.com", "payu.com", "przelewy24.pl", "tpay.com",
+        "paypal.com", "stripe.com", "checkout.stripe.com", "pay.google.com", "klarna.com", "payu.com", "przelewy24.pl", "tpay.com", "patreon.com", "ko-fi.com", "gumroad.com",
     };
 
     /// <param name="address">Where the new page leads, or null if the site did not say yet.</param>
@@ -49,7 +55,13 @@ public static class PopupRules
         address.Scheme == "https" &&
         (address.AbsolutePath.Contains("/__/auth/", StringComparison.OrdinalIgnoreCase) ||
          address.AbsolutePath.Contains("/oauth", StringComparison.OrdinalIgnoreCase) ||
-         address.AbsolutePath.Contains("/passport/", StringComparison.OrdinalIgnoreCase));
+         address.AbsolutePath.Contains("/passport/", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/login", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/signin", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/sign-in", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/auth/", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/authorize", StringComparison.OrdinalIgnoreCase) ||
+         address.AbsolutePath.Contains("/sso", StringComparison.OrdinalIgnoreCase));
 
     private static bool IsWeb(Uri? address) => address is { Scheme: "http" or "https" };
 

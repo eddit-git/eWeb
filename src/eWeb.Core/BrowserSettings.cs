@@ -26,6 +26,7 @@ public enum TranslationProvider { None, Google, Server }
 public enum TabMiddleClick { Close, Nothing, Reload, Duplicate, Pin }
 public enum TabWheel { Scroll, Switch }
 public enum TabPosition { Top, Left, Right, Bottom }
+public enum TypingSoundStyle { Off, CreamyThock, SoftMechanical, CrispClick, MinimalTap }
 
 /// <summary>
 /// Every setting eWeb has. A setting is added here only together with the code that obeys it.
@@ -202,6 +203,25 @@ public static class BrowserSettings
     public static readonly Setting<bool> HistorySuggestions = new("addressBar.history", AddressBar, "Suggest from browsing history", "Shows visited pages while you type.", true);
 
     public static readonly Setting<bool> ShowFullAddress = new("addressBar.fullAddress", AddressBar, "Always show the full address", "When off, https:// and www. are hidden until you click the address.", false) { Level = SettingLevel.Advanced, Keywords = "url scheme" };
+
+    public static readonly Setting<TypingSoundStyle> TypingSound = new("addressBar.typingSound", AddressBar, "Address bar typing sound", "Plays a subtle, quiet key sound when typing in the address bar.", TypingSoundStyle.CreamyThock)
+    {
+        Choices =
+        [
+            new(TypingSoundStyle.Off, "Off"),
+            new(TypingSoundStyle.CreamyThock, "Creamy Thock (soft & warm)"),
+            new(TypingSoundStyle.SoftMechanical, "Soft Mechanical"),
+            new(TypingSoundStyle.CrispClick, "Crisp Click"),
+            new(TypingSoundStyle.MinimalTap, "Minimal Tap"),
+        ],
+        Keywords = "sound audio keyboard opera gx click mechanical",
+    };
+
+    public static readonly Setting<int> TypingSoundVolume = new("addressBar.typingSoundVolume", AddressBar, "Typing sound volume", "How loud the address bar typing sound is (0 to 100%).", 35)
+    {
+        Choices = [new(15, "15% (Very quiet)"), new(35, "35% (Subtle)"), new(55, "55% (Medium)"), new(80, "80% (Clear)"), new(100, "100%")],
+        Minimum = 0, Maximum = 100, Keywords = "sound audio keyboard volume",
+    };
 
     public static readonly Setting<bool> RecordHistory = new("history.record", History, "Remember browsing history", "Keeps a list of visited pages on this PC. Private windows are never recorded.", true) { Keywords = "privacy disable" };
 

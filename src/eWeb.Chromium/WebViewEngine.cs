@@ -257,16 +257,23 @@ public sealed class WebViewEngine(ProfilePaths paths, IDiagnosticsService diagno
         {
             args.Cancel = path is null;
             if (path is not null) args.ResultFilePath = path;
-            deferral.Complete();
-            if (path is null) { Release(host); return null; }
+            if (path is null)
+            {
+                deferral.Complete();
+                Release(host);
+                return null;
+            }
             var transfer = new Transfer(operation);
             var isHeld = true;
-            transfer.Changed += (_, _) =>
+            void ReleaseIfDone()
             {
                 if (!isHeld || transfer.State is not (TransferState.Completed or TransferState.Cancelled)) return;
                 isHeld = false;
                 Release(host);
-            };
+            }
+            transfer.Changed += (_, _) => ReleaseIfDone();
+            deferral.Complete();
+            ReleaseIfDone();
             return transfer;
         });
         _unfinished[host] = _unfinished.GetValueOrDefault(host) + 1;
@@ -381,7 +388,11 @@ public sealed class WebViewEngine(ProfilePaths paths, IDiagnosticsService diagno
         if (settings.Get(BrowserSettings.CacheMegabytes) is > 0 and var megabytes) yield return $"--disk-cache-size={megabytes * 1024L * 1024}";
         var lowMemory = settings.Get(BrowserSettings.LowMemoryMode);
         foreach (var flag in EngineFlag.ToSwitches(ActiveFlags, settings.Get(BrowserSettings.ScriptCompiler) ? [] : ["--jitless"])) yield return flag;
-        if (lowMemory) yield return "--disable-features=BackForwardCache,Prerender2,OptimizationHints,MediaRouter,Translate,AutofillServerCommunication";
+        // eWeb provides its own Keep/Discard warning UI; Edge SmartScreen would otherwise hold .exe downloads at 100% waiting for a hidden dialog.
+        yield return "--safebrowsing-disable-download-protection";
+        yield return lowMemory
+            ? "--disable-features=msSmartScreenProtection,BackForwardCache,Prerender2,OptimizationHints,MediaRouter,Translate,AutofillServerCommunication"
+            : "--disable-features=msSmartScreenProtection";
         if (!settings.Get(BrowserSettings.UseQuic)) yield return "--disable-quic";
         // Chromium itself only listens on 127.0.0.1. There is no setting to open it to the network.
         if (settings.Get(BrowserSettings.RemoteDebugging)) yield return $"--remote-debugging-port={settings.Get(BrowserSettings.DebuggingPort)}";

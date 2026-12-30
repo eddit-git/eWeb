@@ -1,6 +1,8 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using eWeb.UI.Pages;
 using eWeb.UI.Shell;
@@ -13,6 +15,8 @@ public sealed partial class DownloadButton : UserControl, IToolbarPart
     // Long enough to read a file name, short enough not to be in the way.
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
     private DownloadMenuViewModel? _menu;
+    private Point _dragStart;
+    private DownloadRow? _dragRow;
 
     public DownloadButton()
     {
@@ -65,4 +69,32 @@ public sealed partial class DownloadButton : UserControl, IToolbarPart
     }
 
     private void OnLeave(object sender, RoutedEventArgs e) => ClosePopup();
+
+    private void OnItemMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragRow = FindRow(e.OriginalSource as DependencyObject);
+        _dragStart = e.GetPosition(this);
+    }
+
+    private void OnItemMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _dragRow is not { HasFile: true } row) return;
+        var delta = e.GetPosition(this) - _dragStart;
+        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        _dragRow = null;
+        var path = row.Item.Path;
+        if (!File.Exists(path)) return;
+        var data = new DataObject(DataFormats.FileDrop, new[] { path });
+        DragDrop.DoDragDrop(this, data, DragDropEffects.Copy);
+    }
+
+    private static DownloadRow? FindRow(DependencyObject? source)
+    {
+        while (source is not null)
+        {
+            if (source is FrameworkElement { DataContext: DownloadRow row }) return row;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return null;
+    }
 }

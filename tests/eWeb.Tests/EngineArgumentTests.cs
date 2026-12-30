@@ -18,7 +18,11 @@ public class EngineArgumentTests : DatabaseTest
     {
         var settings = NewSettings();
         settings.Set(BrowserSettings.LowMemoryMode, false);
-        Assert.DoesNotContain(GetArguments(settings), a => !a.StartsWith("--webrtc", StringComparison.Ordinal) && a != "--test-third-party-cookie-phaseout");
+        Assert.DoesNotContain(GetArguments(settings), a =>
+            !a.StartsWith("--webrtc", StringComparison.Ordinal) &&
+            a != "--test-third-party-cookie-phaseout" &&
+            a != "--safebrowsing-disable-download-protection" &&
+            a != "--disable-features=msSmartScreenProtection");
     }
 
     [Fact]

@@ -117,8 +117,9 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
     /// <summary>The page that the notice is about, if this one was kept from opening it. Without a known address it is that of this page.</summary>
     [ObservableProperty] public partial Uri? BlockedPopup { get; private set; }
 
-    /// <summary>The site whose popups the user was already told about. After that only the Shield button counts them.</summary>
+    /// <summary>The site whose popups the user was already told about. After that only the Shield button counts duplicates.</summary>
     private string _popupSite = "";
+    private string _popupTarget = "";
 
     partial void OnNoticeChanged(string value) => BlockedPopup = null;
     [ObservableProperty] public partial string StatusText { get; private set; } = "";
@@ -512,8 +513,10 @@ public sealed partial class TabViewModel : ObservableObject, IDisposable
         else if (notice.Kind == PageNoticeKind.PopupBlocked)
         {
             var site = SiteOrigin.Of(Address) ?? "";
-            if (site == _popupSite && BlockedPopup is null) return;
+            var target = notice.Address?.AbsoluteUri ?? "";
+            if (site == _popupSite && target == _popupTarget && BlockedPopup is null) return;
             _popupSite = site;
+            _popupTarget = target;
             Notice = notice.Message;
             BlockedPopup = notice.Address is { Scheme: "http" or "https" } address ? address : Address;
         }

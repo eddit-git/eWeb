@@ -96,6 +96,7 @@ public sealed partial class DownloadRow : ObservableObject, IDisposable
     [RelayCommand] private void Cancel() => _context.Downloads.Cancel(Item);
     [RelayCommand] private Task Remove() => _context.Downloads.RemoveAsync([Item]);
     [RelayCommand] private void CopyAddress() => Clipboard.SetText(Item.Address.AbsoluteUri);
+    [RelayCommand] private void CopyPath() => Clipboard.SetText(Item.Path);
 
     [RelayCommand]
     private async Task Retry()

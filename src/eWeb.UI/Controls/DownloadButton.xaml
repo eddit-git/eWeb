@@ -26,7 +26,8 @@
                 <StackPanel TextElement.Foreground="{DynamicResource TextBrush}">
                     <TextBlock Text="Downloads" FontSize="{DynamicResource Font15}" FontWeight="SemiBold" Margin="4,0,0,6" />
                     <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" Focusable="False">
-                        <c:ItemList ItemsSource="{Binding Latest}" ItemTemplate="{StaticResource CompactDownload}" Focusable="False" />
+                        <c:ItemList ItemsSource="{Binding Latest}" ItemTemplate="{StaticResource CompactDownload}" Focusable="False"
+                                    PreviewMouseLeftButtonDown="OnItemMouseDown" PreviewMouseMove="OnItemMouseMove" />
                     </ScrollViewer>
                     <Button Content="All downloads" HorizontalAlignment="Left" Margin="4,10,0,0" Command="{Binding OpenPageCommand}" Click="OnLeave" />
                 </StackPanel>

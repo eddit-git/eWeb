@@ -27,6 +27,7 @@ internal sealed class WebViewPage : IBrowserView
     private readonly NetworkAgent _network;
     private readonly YouTubeAgent _youtube;
     private readonly AudioAgent _audio;
+    private readonly PipAgent _pip = new();
     private readonly ISettingsService _settings;
     private readonly List<PermissionRequest> _requests = [];
     private readonly ILogger _logger;
@@ -504,6 +505,7 @@ internal sealed class WebViewPage : IBrowserView
             await core.CallDevToolsProtocolMethodAsync("Security.enable", "{}");
             await _youtube.InstallAsync(core);
             await _audio.InstallAsync(core);
+            await _pip.InstallAsync(core);
             _settings.Changed += OnSettingChanged;
             _tests.Attach(core);
             await ApplyTestAsync();
@@ -613,6 +615,11 @@ internal sealed class WebViewPage : IBrowserView
         if (!NavigationPolicy.IsAllowed(e.Uri, isMainFrame: true))
         {
             e.Cancel = true;
+            if (ToUri(e.Uri) is { } external && ExternalPrograms.FindName(external) is { } program)
+            {
+                LaunchExternalProgram(external, program, SiteOrigin.Of(_address) ?? "");
+                return;
+            }
             Raise(PageNoticeKind.NavigationBlocked, "eWeb blocked this page from opening an unsupported type of address.", ToUri(e.Uri));
             return;
         }
@@ -780,8 +787,13 @@ internal sealed class WebViewPage : IBrowserView
         _ => (address.IdnHost, address.Port) != (_attempted?.IdnHost, _attempted?.Port) && address.AbsolutePath is "/" or "",
     };
 
-    private void OnFrameNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e) =>
-        e.Cancel = !NavigationPolicy.IsAllowed(e.Uri, isMainFrame: false);
+    private void OnFrameNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
+    {
+        if (NavigationPolicy.IsAllowed(e.Uri, isMainFrame: false)) return;
+        e.Cancel = true;
+        if (ToUri(e.Uri) is { } external && ExternalPrograms.FindName(external) is { } program)
+            LaunchExternalProgram(external, program, SiteOrigin.Of(_address) ?? "");
+    }
 
     private void OnServerCertificateError(object? sender, CoreWebView2ServerCertificateErrorDetectedEventArgs e)
     {
@@ -896,7 +908,16 @@ internal sealed class WebViewPage : IBrowserView
             var address = ToUri(e.Uri);
             // An empty address is a window the page fills in itself.
             var isAllowed = string.IsNullOrEmpty(e.Uri) || NavigationPolicy.IsAllowed(e.Uri, isMainFrame: true);
-            if (!isAllowed) { Raise(PageNoticeKind.NavigationBlocked, "eWeb blocked this page from opening an unsupported type of address.", address); return; }
+            if (!isAllowed)
+            {
+                if (address is not null && ExternalPrograms.FindName(address) is { } program)
+                {
+                    LaunchExternalProgram(address, program, SiteOrigin.Of(_address) ?? "");
+                    return;
+                }
+                Raise(PageNoticeKind.NavigationBlocked, "eWeb blocked this page from opening an unsupported type of address.", address);
+                return;
+            }
             var isWanted = e.IsUserInitiated || (SiteOrigin.Of(_address) is { } origin && _permissions.Check(SitePermission.Popups, origin, IsPrivate) == PermissionDecision.Allow);
             if (!isWanted || NewPageRequested is null) { ReportPopup(address); return; }
             if (address is not null && _agent.IsPopupBlocked(address)) { RaisePopup(address); return; }
@@ -1121,6 +1142,11 @@ internal sealed class WebViewPage : IBrowserView
             Raise(PageNoticeKind.NavigationBlocked, "This link needs a program that is not installed, or that eWeb does not open.", ToUri(e.Uri));
             return;
         }
+        LaunchExternalProgram(address, program, origin);
+    }
+
+    private void LaunchExternalProgram(Uri address, string program, string origin)
+    {
         Decide(SitePermission.ExternalPrograms, origin, $"{program} ({address.Scheme}:)", isAllowed =>
         {
             if (isAllowed && !ExternalPrograms.Open(address)) Raise(PageNoticeKind.NavigationBlocked, "Windows could not open the program for this link.", address);

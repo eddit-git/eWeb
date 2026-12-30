@@ -77,6 +77,60 @@ public sealed partial class BrowserWindowViewModel : ObservableObject, IDisposab
     public string EngineDescription => $"eWeb v{typeof(BrowserWindowViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.9.1"}";
     public bool CanReopen => !IsPrivate && Context.RecentlyClosed.Items.Count > 0;
 
+    [ObservableProperty] public partial string MemoryStatus { get; private set; } = "";
+
+    private DateTime _memoryMessageUntil;
+
+    public async Task RefreshMemoryAsync()
+    {
+        if (!ShowStatusBar || DateTime.UtcNow < _memoryMessageUntil) return;
+        try
+        {
+            var reading = await Context.Resources.MeasureAsync();
+            if (DateTime.UtcNow >= _memoryMessageUntil) MemoryStatus = $"· {FormatMegabytes(reading.Memory)}";
+        }
+        catch { }
+    }
+
+    [RelayCommand]
+    public async Task CleanMemoryAsync()
+    {
+        var slept = 0;
+        var tasks = new List<Task<bool>>();
+        foreach (var window in Shell.Windows.Where(w => w.Context == Context).ToList())
+        {
+            foreach (var tab in window.AllTabs.ToList())
+            {
+                if (tab == window.ActiveTab || tab.IsShown || tab.IsAsleep || !window.CanRest(tab)) continue;
+                tasks.Add(SleepTabAsync(tab));
+            }
+        }
+        if (tasks.Count > 0) slept = (await Task.WhenAll(tasks)).Count(ok => ok);
+        GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
+        try
+        {
+            var reading = await Context.Resources.MeasureAsync();
+            var ram = FormatMegabytes(reading.Memory);
+            _memoryMessageUntil = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+            MemoryStatus = slept > 0
+                ? $"· Slept {slept} {(slept == 1 ? "tab" : "tabs")} · {ram}"
+                : $"· RAM clean · {ram}";
+        }
+        catch
+        {
+            _memoryMessageUntil = DateTime.UtcNow + TimeSpan.FromSeconds(3);
+            MemoryStatus = slept > 0 ? $"· Slept {slept} {(slept == 1 ? "tab" : "tabs")}" : "· RAM clean";
+        }
+
+        static async Task<bool> SleepTabAsync(TabViewModel tab)
+        {
+            await tab.SleepAsync();
+            return tab.IsAsleep;
+        }
+    }
+
+    private static string FormatMegabytes(long bytes) => $"{Math.Max(1, bytes / (1024 * 1024))} MB";
+
     /// <summary>Where the window is, filled in by the view for session saving.</summary>
     public Func<SavedWindow, SavedWindow>? AddPlacement { get; set; }
 

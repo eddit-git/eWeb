@@ -13,6 +13,7 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
 {
     private bool _isUpdating;
     private bool _allowCompletion;
+    private string _typedSnapshot = "";
 
     public AddressBar()
     {
@@ -100,9 +101,7 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
     {
         if (e.PropertyName == nameof(OmniboxViewModel.Suggestions))
         {
-            var opening = !SuggestionPopup.IsOpen;
             SuggestionPopup.IsOpen = Omnibox.Suggestions.Count > 0 && Box.IsKeyboardFocused;
-            if (opening && SuggestionPopup.IsOpen) Motion.SlideIn(SuggestionPanel, 0, -8, 150);
             if (SuggestionPopup.IsOpen) CompleteInline();
         }
         else UpdateState();
@@ -122,7 +121,6 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
     {
         Omnibox.BeginEditing();
         FocusGlow.Opacity = 1;
-        Motion.FadeIn(FocusGlow);
         Box.SelectAll();
     }
 
@@ -148,14 +146,15 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
         UpdateState();
         // The address also changes by itself when the page moves on.
         if (_isUpdating || !Omnibox.IsEditing || !Box.IsKeyboardFocused) return;
+        _typedSnapshot = Box.Text;
         _allowCompletion = e.Changes.Any(c => c.AddedLength > 0);
-        _ = Omnibox.SuggestAsync(Box.Text);
+        _ = Omnibox.SuggestAsync(_typedSnapshot);
     }
 
     private void CompleteInline()
     {
-        // Only while typing at the end. Completing after a deletion would undo it.
-        if (!_allowCompletion || Box.CaretIndex != Box.Text.Length || Box.SelectionLength > 0) return;
+        // Only while typing at the end, and only if the user has not typed further since the suggestion started.
+        if (!_allowCompletion || Box.CaretIndex != Box.Text.Length || Box.SelectionLength > 0 || Box.Text != _typedSnapshot) return;
         _allowCompletion = false;
         var typed = Box.Text;
         if (Omnibox.Complete(typed) is not { } completed) return;
@@ -175,9 +174,12 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
         // Typing again after an address was opened, without having left the box.
         if (!Omnibox.IsEditing && e.Key is not (Key.Enter or Key.Escape)) Omnibox.BeginEditing();
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        PlayTypingSound(key);
         switch (key)
         {
             case Key.Enter:
+                // Always submit the exact current text in the box so fast typing never races with binding/completion.
+                if (List.SelectedItem is null) Omnibox.Text = Box.Text;
                 Omnibox.Submit(List.SelectedItem as Suggestion, inNewTab: Keyboard.Modifiers.HasFlag(ModifierKeys.Alt));
                 break;
             case Key.Escape when SuggestionPopup.IsOpen:
@@ -196,6 +198,18 @@ public sealed partial class AddressBar : UserControl, IToolbarPart
             default: return;
         }
         e.Handled = true;
+    }
+
+    private void PlayTypingSound(Key key)
+    {
+        if (DataContext is not BrowserWindowViewModel window) return;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control) || Keyboard.Modifiers.HasFlag(ModifierKeys.Alt)) return;
+        var isTypingKey = key is Key.Space or Key.Back or Key.Delete or Key.Enter or Key.Return
+            or (>= Key.A and <= Key.Z) or (>= Key.D0 and <= Key.D9) or (>= Key.NumPad0 and <= Key.NumPad9)
+            or (>= Key.Oem1 and <= Key.Oem102) or Key.Multiply or Key.Add or Key.Subtract or Key.Decimal or Key.Divide;
+        if (!isTypingKey) return;
+        var settings = window.Context.Settings;
+        TypingSounds.Play(settings.Get(BrowserSettings.TypingSound), settings.Get(BrowserSettings.TypingSoundVolume), key);
     }
 
     private void MoveSelection(int step)

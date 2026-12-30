@@ -46,8 +46,12 @@ public sealed partial class BrowserWindow : Window
         viewModel.Side.WidthChanged += (_, _) => { if (SidePanel.Visibility == Visibility.Visible) CurrentSideColumn.Width = new GridLength(ViewModel.Side.Width); };
         viewModel.Context.Settings.Changed += OnSettingChanged;
         viewModel.Context.Keys.Changed += OnKeysChanged;
+        var memoryTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(6) };
+        memoryTimer.Tick += (_, _) => _ = ViewModel.RefreshMemoryAsync();
+        memoryTimer.Start();
         Closed += (_, _) =>
         {
+            memoryTimer.Stop();
             viewModel.Context.Settings.Changed -= OnSettingChanged;
             viewModel.Context.Keys.Changed -= OnKeysChanged;
             _gestures.Dispose();
@@ -66,7 +70,11 @@ public sealed partial class BrowserWindow : Window
         Deactivated += (_, _) => { ClosePopups(); LinkPopup.IsOpen = false; };
         // Also raised for keys pressed in a web page, before the page sees them.
         PreviewKeyDown += OnShortcut;
-        Loaded += (_, _) => Motion.SlideIn(Root, 0, 10, 220);
+        Loaded += (_, _) =>
+        {
+            Motion.SlideIn(Root, 0, 10, 220);
+            _ = ViewModel.RefreshMemoryAsync();
+        };
         SourceInitialized += (_, _) => FollowAppearance();
         viewModel.Shell.Appearance.Changed += OnAppearanceChanged;
         Closed += (_, _) => viewModel.Shell.Appearance.Changed -= OnAppearanceChanged;
