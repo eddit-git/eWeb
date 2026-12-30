@@ -112,36 +112,45 @@ internal sealed class ProfileContextFactory(IServiceProvider app, AppPaths paths
         var provider = services.BuildServiceProvider();
         try
         {
-            // Opening checks and upgrades the file, which can take a moment.
+            // Opening checks and upgrades the database first.
             await Task.Run(provider.GetRequiredService<ProfileDatabase>);
             app.GetRequiredService<Program.SharedProxy>().Current ??= provider.GetRequiredService<System.Net.IWebProxy>();
-            // Filter rules are ready before the first page, so nothing slips through while eWeb starts.
-            var shield = provider.GetRequiredService<IPrivacyShield>().StartAsync();
-            try
-            {
-                await provider.GetRequiredService<IPermissionService>().StartAsync();
-                await provider.GetRequiredService<IVault>().StartAsync();
-                await provider.GetRequiredService<ISiteDataKeeper>().StartAsync();
-                await provider.GetRequiredService<IAddonService>().StartAsync();
-                await provider.GetRequiredService<IBrowserEngine>().StartAsync();
-                // A browser without its add-ons is better than none.
-                try { await provider.GetRequiredService<IAddonService>().RefreshAsync(); }
-                catch (AddonException ex) { app.GetRequiredService<ILogger<ProfileContextFactory>>().LogWarning("Add-ons could not be loaded: {Reason}", ex.Message); }
-            }
-            finally { await shield; }
+
+            // Start the engine, filter rules, and all lightweight local stores in parallel so the window opens immediately.
+            var engineStart = provider.GetRequiredService<IBrowserEngine>().StartAsync();
+            var shieldStart = provider.GetRequiredService<IPrivacyShield>().StartAsync();
             var sessions = provider.GetRequiredService<ISessionManager>();
-            await sessions.BeginAsync();
-            // After a crash nobody deleted what should not have outlived the last run.
-            if (sessions.PreviousRunCrashed) await provider.GetRequiredService<ISiteDataKeeper>().CleanAsync();
-            await provider.GetRequiredService<HistoryService>().ExpireAsync();
-            await provider.GetRequiredService<IDownloadService>().StartAsync();
-            await provider.GetRequiredService<IBookmarkService>().StartAsync();
-            await provider.GetRequiredService<IReadingList>().StartAsync();
-            await provider.GetRequiredService<IIconStore>().StartAsync();
-            await provider.GetRequiredService<IWorkspaceStore>().StartAsync();
-            await provider.GetRequiredService<ITabRuleStore>().StartAsync();
-            await provider.GetRequiredService<INoteStore>().StartAsync();
-            await provider.GetRequiredService<ISiteLookStore>().StartAsync();
+
+            await Task.WhenAll(
+                engineStart,
+                shieldStart,
+                provider.GetRequiredService<IPermissionService>().StartAsync(),
+                provider.GetRequiredService<IVault>().StartAsync(),
+                provider.GetRequiredService<ISiteDataKeeper>().StartAsync(),
+                provider.GetRequiredService<IAddonService>().StartAsync(),
+                sessions.BeginAsync(),
+                provider.GetRequiredService<IDownloadService>().StartAsync(),
+                provider.GetRequiredService<IBookmarkService>().StartAsync(),
+                provider.GetRequiredService<IReadingList>().StartAsync(),
+                provider.GetRequiredService<IIconStore>().StartAsync(),
+                provider.GetRequiredService<IWorkspaceStore>().StartAsync(),
+                provider.GetRequiredService<ITabRuleStore>().StartAsync(),
+                provider.GetRequiredService<INoteStore>().StartAsync(),
+                provider.GetRequiredService<ISiteLookStore>().StartAsync());
+
+            // Non-blocking background maintenance after the window is ready to appear.
+            var logger = app.GetRequiredService<ILogger<ProfileContextFactory>>();
+            _ = Task.Run(async () =>
+            {
+                try { await provider.GetRequiredService<HistoryService>().ExpireAsync(); }
+                catch (Exception ex) { logger.LogDebug("History expiry skipped: {Reason}", ex.Message); }
+            });
+            if (sessions.PreviousRunCrashed)
+            {
+                _ = provider.GetRequiredService<ISiteDataKeeper>().CleanAsync();
+            }
+            // Refresh add-ons asynchronously on the UI thread right after startup so installed extensions never block window appearance.
+            _ = RefreshAddonsAsync(provider.GetRequiredService<IAddonService>(), logger);
             provider.GetRequiredService<IBackupService>().Start();
         }
         catch
@@ -170,6 +179,15 @@ internal sealed class ProfileContextFactory(IServiceProvider app, AppPaths paths
         }
         finally { await provider.DisposeAsync(); }
         if (context.Profile.IsTemporary) profiles.Delete(context.Profile);
+    }
+
+    private static async Task RefreshAddonsAsync(IAddonService addons, ILogger logger)
+    {
+        try { await addons.RefreshAsync(); }
+        catch (Exception ex) when (ex is AddonException or ObjectDisposedException or InvalidOperationException)
+        {
+            logger.LogWarning("Add-ons could not be loaded: {Reason}", ex.Message);
+        }
     }
 
     private async Task CleanAsync(ProfileContext context)
